@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.14.0](https://github.com/gigerIT/bexio-api-client/compare/v4.13.0...v4.14.0) (2026-12-17)
+
+
+### Features
+
+* add Artisan commands for Bexio API debugging and discovery ([0bd9e5a](https://github.com/gigerIT/bexio-api-client/commit/0bd9e5af96f7b306b5e5e819a18e4468b6155652))
+
 ## [4.13.0](https://github.com/gigerIT/bexio-api-client/compare/v4.12.5...v4.13.0) (2026-11-23)
 
 
