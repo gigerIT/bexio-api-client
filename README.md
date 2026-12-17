@@ -385,7 +385,7 @@ See [manual quote addresses](docs/resources/sales/quotes.md) and [position metad
 |  | `GET /2.0/kb_invoice/{invoice_id}/kb_reminder/{reminder_id}/pdf` | ✅ |
 | Document Settings | `GET /2.0/kb_item_setting` | ✅ |
 | Comments | `GET /2.0/{kb_document_type}/{document_id}/comment` | ✅ |
-|  | `POST /2.0/{kb_document_type}/{document_id}/comment` | ✅ |
+|  | `POST /2.0/{kb_document_type}/{document_id}/comment` | ✅ (`addComment` accepts text or a `Comment`) |
 |  | `GET /2.0/{kb_document_type}/{document_id}/comment/{comment_id}` | ✅ |
 | Default positions | `GET /2.0/{kb_document_type}/{document_id}/kb_position_custom` | ✅ |
 |  | `POST /2.0/{kb_document_type}/{document_id}/kb_position_custom` | ✅ |

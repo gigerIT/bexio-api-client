@@ -1,9 +1,8 @@
 <?php
 
 use Bexio\Resources\Sales\Comments\Comment;
-use Bexio\Resources\Sales\Comments\Enums\KbDocumentType;
 
-it('can create a Comment for a Invoice', function () {
+it('creates and retrieves comments on a disposable invoice', function () {
     $testInvoice = new \Bexio\Resources\Sales\Invoices\Invoice(
         title: 'Test Invoice',
         contact_id: 1,
@@ -20,15 +19,20 @@ it('can create a Comment for a Invoice', function () {
         )
     );
 
-    $testInvoice = $testInvoice->attachClient(testClient())->create();
+    $client = testClient();
+    $testInvoice = $testInvoice->attachClient($client)->create();
 
+    try {
+        $direct = (new Comment(text: 'Direct comment'))->attachClient($client)->createFor($testInvoice);
+        expect($direct->text)->toBe('Direct comment')
+            ->and($direct->id)->toBeInt();
 
-    $comment = new Comment(
-        text: 'This is a comment',
-    );
+        $created = $testInvoice->addComment(new Comment(text: 'Document comment'));
+        $fetched = $testInvoice->comment($created->id);
 
-    $comment = $comment->attachClient(testClient())->createFor($testInvoice);
-
-    expect($comment->text)->toBe('This is a comment')
-        ->and($comment->id)->toBeInt();
+        expect($fetched->id)->toBe($created->id)
+            ->and($fetched->text)->toBe('Document comment');
+    } finally {
+        $testInvoice->delete();
+    }
 });

@@ -18,12 +18,9 @@ trait HasComments
             throw new \Exception('The resource must be saved before adding a comment.');
         }
 
-        if (is_string($comment)) {
-            $comment = new Comment(text: $comment);
-            $comment->attachClient($this->client());
-        }
+        $comment = is_string($comment) ? new Comment(text: $comment) : clone $comment;
 
-        return $comment->createFor($this);
+        return $comment->attachClient($this->client())->createFor($this);
     }
 
     public function comments(int $limit = 500, int $offset = 0): array
