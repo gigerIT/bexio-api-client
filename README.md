@@ -45,6 +45,21 @@ BEXIO_OAUTH_ACCESS_TOKEN=your-oauth-access-token
 BEXIO_OAUTH_REFRESH_TOKEN=your-oauth-refresh-token
 ```
 
+## Debugging with Artisan
+
+Inspect Bexio through your Laravel application's configured client. The commands are automatically available in console mode.
+
+```sh
+php artisan list bexio
+php artisan bexio:status
+php artisan bexio:endpoints invoice
+php artisan bexio:list invoices --status=paid --limit=5
+php artisan bexio:get invoices 123 --fields=id,total --json
+php artisan bexio:api GET /2.0/contact --query=limit=5
+```
+
+See the [Artisan CLI guide](docs/cli.md) for raw responses, uploads, request previews and automation. Writes execute immediately unless you use `--dry-run`.
+
 ## Quick Start
 
 ### Using Dependency Injection

@@ -2,7 +2,7 @@
 name: bexio-api-client-development
 description: >-
   Use when building or maintaining integrations with gigerit/bexio-api-client, including auth,
-  resources, query builders, sales document flows, and package conventions.
+  Artisan debugging, resources, query builders, sales document flows, and package conventions.
 ---
 
 # Bexio API Client Development
@@ -17,6 +17,16 @@ Use it for:
 - using resource query builders and search filters
 - implementing new resources, requests, DTO fields, or package tests
 - working with sales document payloads, item positions, conversions, and query behavior
+
+## Debugging a consuming Laravel application
+
+Start with `php artisan list bexio` and per-command `--help` before writing temporary PHP or Tinker expressions. See `vendor/gigerit/bexio-api-client/docs/cli.md` for full syntax.
+
+- Check `php artisan bexio:status` locally. Add `--check` to request company profiles. Commands use the app-bound client and console account context.
+- Discover routes offline with `php artisan bexio:endpoints invoice`. Add `--describe` with an exact path template for schemas and known deviations.
+- Find a document with `php artisan bexio:list invoices --where='document_nr=RE-00123' --fields=id,total --json`. Follow up with `php artisan bexio:get invoices 123 --json` or `php artisan bexio:list invoice-payments --invoice=123 --json`.
+- Prefer `--fields` for small outputs. Compare normalized DTOs with `--raw` on a separate read when investigating mapping issues.
+- Use `php artisan bexio:api GET /2.0/contact --query=limit=5 --json` for direct requests. Writes are live. Preview with `--dry-run` and preserve HTTP validation errors. Avoid replaying a write just to inspect its response.
 
 ## Package overview
 - Package: `gigerit/bexio-api-client`

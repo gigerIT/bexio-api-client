@@ -37,6 +37,14 @@ class BexioServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
+            $this->commands([
+                Debug\ApiCommand::class,
+                Debug\EndpointsCommand::class,
+                Debug\GetCommand::class,
+                Debug\ListCommand::class,
+                Debug\StatusCommand::class,
+            ]);
+
             $this->publishes([
                 __DIR__ . '/../config/bexio.php' => config_path('bexio.php'),
             ], 'bexio-config');

@@ -343,3 +343,8 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 - Public package usage examples and resource-specific integration notes go in `docs/resources/<domain>/<resource>.md`.
 - Keep the consumer Boost skill `resources/boost/skills/bexio-api-client-development/SKILL.md` in sync when a change helps agents integrating this package. Boost copies only that `SKILL.md` into the consuming app's skill folders, so point it at package files as `vendor/gigerit/bexio-api-client/<path>`; repo-relative paths such as `docs/...` resolve against the app root there.
+
+## Debug CLI
+
+- The provider registers five console-only commands. Keep constructors lightweight. Resolve clients, request builders and catalogs on use. Production API classes must remain independent of the debug namespace.
+- Keep consumer instructions in `docs/cli.md`, README and the Boost skill in sync. After an OpenAPI snapshot refresh run `php scripts/bexio-catalog.php` to regenerate the offline index.

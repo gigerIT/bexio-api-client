@@ -38,6 +38,7 @@ jobs:
         run: |
           composer validate --no-check-publish
           composer check-platform-reqs
+          php scripts/bexio-catalog.php --check
 
       - name: Run secret-independent contract tests
         run: >-
