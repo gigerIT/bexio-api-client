@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.14.1](https://github.com/gigerIT/bexio-api-client/compare/v4.14.0...v4.14.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* omit payment_type_id when creating invoice payments ([0280ed4](https://github.com/gigerIT/bexio-api-client/commit/0280ed49a9ad53cec64ee239ec935275f0f22a58)), closes [#109](https://github.com/gigerIT/bexio-api-client/issues/109)
+* use the sales document client when adding a comment ([ca58f9a](https://github.com/gigerIT/bexio-api-client/commit/ca58f9ad5ae1b93c0646b1c0736a5e5e991a1a0f)), closes [#110](https://github.com/gigerIT/bexio-api-client/issues/110)
+
 ## [4.14.0](https://github.com/gigerIT/bexio-api-client/compare/v4.13.0...v4.14.0) (2026-12-17)
 
 
