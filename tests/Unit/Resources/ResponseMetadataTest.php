@@ -34,7 +34,7 @@ it('hydrates response metadata and excludes it from writes', function (string $c
     'purchase order rounding' => [PurchaseOrder::class, ['contact_id' => 1], ['total_rounding_difference' => 0.02]],
     'payroll permit' => [Employee::class, [], ['stay_permit_category' => 'B']],
     'invoice payment references' => [InvoicePayment::class, [], [
-        'kb_bill_id' => 42, 'kb_credit_voucher_id' => 73, 'kb_credit_voucher_text' => 'Credit',
+        'payment_type_id' => 2, 'kb_bill_id' => 42, 'kb_credit_voucher_id' => 73, 'kb_credit_voucher_text' => 'Credit',
     ]],
 ]);
 

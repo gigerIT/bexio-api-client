@@ -39,7 +39,6 @@ class CreateInvoicePaymentRequest extends Request implements HasBody
             'date',
             'value',
             'bank_account_id',
-            'payment_type_id',
             'note',
         ] as $key) {
             if (array_key_exists($key, $payload)) {

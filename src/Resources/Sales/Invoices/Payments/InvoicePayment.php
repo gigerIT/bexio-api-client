@@ -71,6 +71,7 @@ class InvoicePayment extends Resource
             'id',
             'kb_invoice_id',
             'title',
+            'payment_type_id',
             'payment_service_id',
             'is_client_account_redemption',
             'is_cash_discount',

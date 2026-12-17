@@ -371,7 +371,7 @@ See [manual quote addresses](docs/resources/sales/quotes.md) and [position metad
 |  | `POST /2.0/kb_invoice/{invoice_id}/mark_as_sent` | ✅ |
 |  | `POST /2.0/kb_invoice/{invoice_id}/send` | ✅ |
 |  | `GET /2.0/kb_invoice/{invoice_id}/payment` | ✅ |
-|  | `POST /2.0/kb_invoice/{invoice_id}/payment` | ✅ |
+|  | `POST /2.0/kb_invoice/{invoice_id}/payment` | ✅ (omits `payment_type_id`) |
 |  | `GET /2.0/kb_invoice/{invoice_id}/payment/{payment_id}` | ✅ |
 |  | `DELETE /2.0/kb_invoice/{invoice_id}/payment/{payment_id}` | ✅ |
 |  | `GET /2.0/kb_invoice/{invoice_id}/kb_reminder` | ✅ |

@@ -53,6 +53,7 @@ use Bexio\Resources\Sales\Quotes\Requests\RevertIssueQuoteRequest;
 use Bexio\Resources\Sales\Quotes\Requests\SendQuoteRequest;
 use Bexio\Resources\Sales\Quotes\Requests\UpdateQuoteRequest;
 use Illuminate\Support\Collection;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Request as SaloonRequest;
@@ -541,7 +542,7 @@ it('exposes delivery issue and invoice update, pdf, copy, cancel, mark as sent, 
     $mockClient->assertSent(fn (SaloonRequest $request): bool => $request instanceof SendInvoiceRequest && $request->resolveEndpoint() === '/2.0/kb_invoice/123/send');
 });
 
-it('manages invoice payments with invoice context', function () {
+it('manages invoice payments with invoice context', function (?string $note) {
     $paymentPayload = [
         'id' => 654,
         'date' => '2026-04-15',
@@ -565,12 +566,13 @@ it('manages invoice payments with invoice context', function () {
     $client = (new BexioClient('mock-token'))->withMockClient($mockClient);
 
     $payments = InvoicePayment::useClient($client)->query()->forInvoice(123)->limit(20)->get();
-    $created = (new InvoicePayment(
-        kb_invoice_id: 123,
+    $created = Invoice::useClient($client)->createPayment(new InvoicePayment(
         date: '2026-04-15',
         value: '10.0000',
         bank_account_id: 1,
-    ))->attachClient($client)->create();
+        payment_type_id: 2,
+        note: $note,
+    ), 123);
     $found = InvoicePayment::useClient($client)->forInvoice(123)->find(654);
     $deleted = $found->delete();
 
@@ -584,15 +586,17 @@ it('manages invoice payments with invoice context', function () {
         && $request->resolveEndpoint() === '/2.0/kb_invoice/123/payment'
         && $request->query()->get('limit') === 20);
     $mockClient->assertSent(fn (SaloonRequest $request): bool => $request instanceof CreateInvoicePaymentRequest
+        && $request->getMethod() === Method::POST
         && $request->resolveEndpoint() === '/2.0/kb_invoice/123/payment'
         && $request->body()->all() === [
             'date' => '2026-04-15',
             'value' => '10.0000',
             'bank_account_id' => 1,
+            ...($note === null ? [] : ['note' => $note]),
         ]);
     $mockClient->assertSent(fn (SaloonRequest $request): bool => $request instanceof GetInvoicePaymentRequest && $request->resolveEndpoint() === '/2.0/kb_invoice/123/payment/654');
     $mockClient->assertSent(fn (SaloonRequest $request): bool => $request instanceof DeleteInvoicePaymentRequest && $request->resolveEndpoint() === '/2.0/kb_invoice/123/payment/654');
-});
+})->with([null, 'Transfer']);
 
 it('manages invoice reminder actions, email, and pdf with invoice context', function () {
     $mockClient = new MockClient([

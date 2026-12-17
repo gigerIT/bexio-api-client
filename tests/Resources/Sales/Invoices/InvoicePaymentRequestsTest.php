@@ -46,6 +46,7 @@ it('can create list fetch and delete a disposable InvoicePayment', function () {
             date: date('Y-m-d'),
             value: '10.00',
             bank_account_id: $bankAccount->id,
+            payment_type_id: 2,
         ))
             ->attachClient($client)
             ->create();

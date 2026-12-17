@@ -141,6 +141,8 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 ### Invoice payload normalization
 
+- Live invoice payment creation rejects `payment_type_id` with HTTP 422. Keep it readable on `InvoicePayment` for v4 compatibility and omit it from payment writes. The invoice itself accepts `payment_type_id`.
+
 - `src/Resources/Sales/Invoices/Invoice.php` has custom API payload helpers:
   - `createFromApiPayload()` backfills `invoice_date` from `is_valid_from` when needed.
   - `collectFromApiPayload()` maps arrays through same normalization.
