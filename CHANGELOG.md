@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.14.2](https://github.com/gigerIT/bexio-api-client/compare/v4.14.1...v4.14.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep project link and manual addresses when updating sales documents ([390df2e](https://github.com/gigerIT/bexio-api-client/commit/390df2edc9bdb9f1ca393d3e602eae24e14baa73)), closes [#114](https://github.com/gigerIT/bexio-api-client/issues/114)
+* stop defaulting the bill total to 100.00 ([af7191d](https://github.com/gigerIT/bexio-api-client/commit/af7191dd7ff317ead09106c3503cf627af427fd5)), closes [#113](https://github.com/gigerIT/bexio-api-client/issues/113)
+
+
+### Miscellaneous Chores
+
+* **deps:** update Composer dependencies ([87e9e5f](https://github.com/gigerIT/bexio-api-client/commit/87e9e5f467a7622f72ccabaf3a28b43bbe96329f))
+
 ## [4.14.1](https://github.com/gigerIT/bexio-api-client/compare/v4.14.0...v4.14.1) (2026-12-17)
 
 
