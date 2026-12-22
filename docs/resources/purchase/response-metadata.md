@@ -8,6 +8,11 @@ Updates preserve those child IDs, while creates omit them and calculated taxes.
 `BillPayment` also accepts `account_no`. Use the request classes or
 `Bill::toApiPayload()` for a write body.
 
+Pass `amount_calc` when `manual_amount` is false and `amount_man` when it is
+true. `amount_calc` has no default, and Bexio answers 400 when the required total
+is missing. It does not compare the total with the line items. Listed bills do
+not include `amount_calc`; fetch a bill with `find()` to read it.
+
 Purchase orders likewise preserve `total_rounding_difference` without writing
 it back. The shared trial account denies purchase-order writes; their exact
 serialization tests run independently of the full-account live lifecycle.

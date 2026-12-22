@@ -76,7 +76,7 @@ class Bill extends Resource
         public ?float       $amount_man = null,
 
         /* Required when 'manual_amount' is false. Maximum of 17 digits and maximum of 2 decimal digits. */
-        public ?float       $amount_calc = 100.00,
+        public ?float       $amount_calc = null,
 
         public string       $currency_code = 'CHF',
         public ?float       $exchange_rate = null,

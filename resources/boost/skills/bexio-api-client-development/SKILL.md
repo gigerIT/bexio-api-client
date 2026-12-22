@@ -262,6 +262,8 @@ Purchase payload rules:
 - Bill and purchase-order create/update requests use `toApi()` helpers so hydrated DTOs do not
   resend response-only IDs, document numbers, statuses, totals, timestamps, or embedded response
   objects.
+- Pass a bill's `amount_calc` when `manual_amount` is false and `amount_man` when it is true. Neither
+  has a default, and Bexio rejects a missing total.
 
 Conversion rules:
 - `Quote::createOrder()`, `Quote::createInvoice()`, `Order::createDelivery()`, and

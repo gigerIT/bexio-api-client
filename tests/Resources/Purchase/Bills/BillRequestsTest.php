@@ -35,12 +35,13 @@ it('can create a Bill', closure: function () use (&$testBill) {
         due_date: '2024-12-31',
         line_items: [
             new BillLineItem(
-                amount: 100.00,
+                amount: 250.00,
                 position: 0,
                 title: 'Test Line Item',
             )
         ],
         title: 'Test Bill',
+        amount_calc: 250.00,
         vendor_ref: 'Test Vendor Ref 123',
     );
 
@@ -70,6 +71,7 @@ it('limits live bill index queries', function () {
 it('can get a Bill', function () use (&$testBill) {
     $bill = Bill::useClient(testClient())->find($testBill->id);
     expect($bill)->toBeInstanceOf(Bill::class)
+        ->and($bill->amount_calc)->toBe(250.0)
         ->and($bill->id)->toBeString()
         ->and($bill->supplier_id)->toBeInt()
         ->and($bill->title)->toBe('Test Bill')
