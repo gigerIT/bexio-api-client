@@ -49,8 +49,13 @@ final class ResourceRequests
         }
 
         if ($id !== null) {
-            $class = $type::SHOW_REQUEST;
-            return new $class(...[...$parent, self::number($id, 'id')]);
+            $id = self::number($id, 'id');
+
+            return match ($type) {
+                InvoicePayment::class => new (InvoicePayment::SHOW_REQUEST)($parent[0], $id),
+                InvoiceReminder::class => new (InvoiceReminder::SHOW_REQUEST)($parent[0], $id),
+                default => new ($type::SHOW_REQUEST)($id),
+            };
         }
 
         $clauses = array_map(self::clause(...), $options['where']);
