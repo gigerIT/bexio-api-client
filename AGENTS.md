@@ -269,7 +269,7 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 ## Testing Workflow
 
 - Working BEXIO_ACCESS_TOKEN always provided via .env locally and CI.
-- Stack: Pest v3 + Orchestra Testbench.
+- Stack: Pest v4 + Orchestra Testbench.
 - Main files: `tests/Pest.php`, `tests/TestCase.php`, `phpunit.xml`.
 - Commands: `composer test`, `composer test:types`.
 
