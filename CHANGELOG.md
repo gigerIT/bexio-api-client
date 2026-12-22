@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.14.3](https://github.com/gigerIT/bexio-api-client/compare/v4.14.2...v4.14.3) (2026-12-22)
+
+
+### Documentation
+
+* correct the Pest version in the agent guidelines ([5859a76](https://github.com/gigerIT/bexio-api-client/commit/5859a766b80bd94fa1ec3ea07c50dcd627d8489e))
+* keep API-free tests in the offline suite ([4543852](https://github.com/gigerIT/bexio-api-client/commit/454385277f3cbec9ed34eed0b7c8180e78ee3518))
+
+
+### Code Refactoring
+
+* make resource show requests type-checkable in the debug CLI ([20b5154](https://github.com/gigerIT/bexio-api-client/commit/20b51546f23b881e6d85be47ae58e9b95b0fafab))
+
 ## [4.14.2](https://github.com/gigerIT/bexio-api-client/compare/v4.14.1...v4.14.2) (2026-12-22)
 
 
