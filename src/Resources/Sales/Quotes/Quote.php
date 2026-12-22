@@ -9,6 +9,7 @@ use Bexio\Resources\Sales\Comments\Traits\HasComments;
 use Bexio\Resources\Sales\Concerns\BuildsWritePayloads;
 use Bexio\Resources\Sales\Concerns\ConvertsSalesDocuments;
 use Bexio\Resources\Sales\Concerns\CreatesSalesDocumentsWithDeferredPositions;
+use Bexio\Resources\Sales\Concerns\HydratesProjectLink;
 use Bexio\Resources\Sales\Concerns\ResolvesKbDocumentId;
 use Bexio\Resources\Sales\DocumentCopyPayload;
 use Bexio\Resources\Sales\DocumentPdf;
@@ -56,6 +57,7 @@ class Quote extends Resource implements KbDocumentContract
     use CreatesSalesDocumentsWithDeferredPositions;
     use ConvertsSalesDocuments;
     use BuildsWritePayloads;
+    use HydratesProjectLink;
 
     const DOCUMENT_TYPE = KbDocumentType::OFFER;
 
@@ -135,7 +137,10 @@ class Quote extends Resource implements KbDocumentContract
         #[WithCast(ItemPositionCast::class)]
         #[Writable(on: [WriteOperation::CREATE])]
         public ?ItemPositionCollection $positions = null,
+        // Null blanks the address on update; omitting it keeps the current one.
+        #[Writable(omitNull: true)]
         public ?string $contact_address_manual = null,
+        #[Writable(omitNull: true)]
         public ?string $delivery_address_manual = null,
     )
     {

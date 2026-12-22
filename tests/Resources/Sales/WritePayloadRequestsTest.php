@@ -2,6 +2,7 @@
 
 use Bexio\BexioClient;
 use Bexio\Resources\Contacts\Contacts\Contact;
+use Bexio\Resources\Projects\Projects\Project;
 use Bexio\Resources\Resource;
 use Bexio\Resources\Sales\Invoices\Invoice;
 use Bexio\Resources\Sales\ItemPositions\Collections\ItemPositionCollection;
@@ -101,6 +102,41 @@ it('updates a fetched sales document whose tax mode was cleared', function (stri
         expect($fetched->update()->title)->toBe('Write payload tax mode updated');
     });
 })->with([Invoice::class, Order::class, Quote::class]);
+
+it('keeps the project and manual addresses when only the title of a fetched sales document changes', function (string $class, array $delivery) {
+    withTestProject(function (Project $project) use ($class, $delivery): void {
+        $client = testClient();
+        $document = new $class(...['title' => 'Write payload link', 'contact_id' => $project->contact_id, 'contact_address_manual' => "Manual recipient\nTeststrasse 1", ...$delivery]);
+        $document->pr_project_id = $project->id;
+        $created = $document->attachClient($client)->create();
+        $copy = null;
+
+        try {
+            $fetched = $class::useClient($client)->find($created->id);
+            $fetched->title = 'Write payload link updated';
+            $fetched->update();
+            $updated = $class::useClient($client)->find($created->id);
+
+            expect($updated->title)->toBe('Write payload link updated')
+                ->and($updated->project_id)->toBe($project->id)
+                ->and($updated->contact_address)->toContain('Manual recipient');
+            if ($delivery !== []) {
+                expect($updated->delivery_address)->toContain('Manual warehouse');
+            }
+            if ($updated instanceof Quote) {
+                $copy = $updated->copy();
+                expect($copy->project_id)->toBe($project->id);
+            }
+        } finally {
+            $copy?->delete();
+            $created->delete();
+        }
+    });
+})->with([
+    'invoice' => [Invoice::class, []],
+    'order' => [Order::class, ['delivery_address_type' => 1, 'delivery_address_manual' => "Manual warehouse\nTeststrasse 2"]],
+    'quote' => [Quote::class, ['delivery_address_type' => 1, 'delivery_address_manual' => "Manual warehouse\nTeststrasse 2"]],
+]);
 
 it('keeps an explicit tax mode on order and quote create', function (string $class) {
     writePayloadLive(function (BexioClient $client, int $contactId, callable $track) use ($class) {

@@ -9,6 +9,7 @@ use Bexio\Resources\Sales\Comments\Traits\HasComments;
 use Bexio\Resources\Sales\Concerns\BuildsWritePayloads;
 use Bexio\Resources\Sales\Concerns\ConvertsSalesDocuments;
 use Bexio\Resources\Sales\Concerns\CreatesSalesDocumentsWithDeferredPositions;
+use Bexio\Resources\Sales\Concerns\HydratesProjectLink;
 use Bexio\Resources\Sales\Concerns\ResolvesKbDocumentId;
 use Bexio\Resources\Sales\Deliveries\Delivery;
 use Bexio\Resources\Sales\DocumentPdf;
@@ -50,6 +51,7 @@ class Order extends Resource implements KbDocumentContract
     use CreatesSalesDocumentsWithDeferredPositions;
     use ConvertsSalesDocuments;
     use BuildsWritePayloads;
+    use HydratesProjectLink;
 
     public const DOCUMENT_TYPE = KbDocumentType::ORDER;
 
@@ -84,7 +86,7 @@ class Order extends Resource implements KbDocumentContract
     public ?int $qr_invoice_id = null;
     public ?string $viewed_by_client_at = null;
     public ?int $project_id = null;
-    // Write-only: responses report the linked project as project_id.
+    // Responses report the linked project as project_id; HydratesProjectLink copies it here.
     #[Writable]
     public ?int $pr_project_id = null;
     public ?bool $is_recurring = null;
@@ -108,8 +110,11 @@ class Order extends Resource implements KbDocumentContract
         // Order create and update reject is_valid_to and reference.
         #[ResponseOnly]
         public ?string                 $is_valid_to = null,
+        // Null blanks the address on update; omitting it keeps the current one.
+        #[Writable(omitNull: true)]
         public ?string                 $contact_address_manual = null,
         public ?int                    $delivery_address_type = null,
+        #[Writable(omitNull: true)]
         public ?string                 $delivery_address_manual = null,
         #[ResponseOnly]
         public ?string                 $reference = null,

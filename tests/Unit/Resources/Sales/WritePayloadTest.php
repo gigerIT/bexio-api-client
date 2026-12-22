@@ -1,17 +1,23 @@
 <?php
 
+use Bexio\BexioClient;
 use Bexio\Resources\Sales\Comments\Enums\KbDocumentType;
 use Bexio\Resources\Sales\Invoices\Enums\InvoiceStatus;
 use Bexio\Resources\Sales\Invoices\Invoice;
+use Bexio\Resources\Sales\Invoices\Requests\UpdateInvoiceRequest;
 use Bexio\Resources\Sales\ItemPositions\Enums\ItemPositionType;
 use Bexio\Resources\Sales\ItemPositions\ItemPosition;
 use Bexio\Resources\Sales\ItemPositions\ItemPositionCustom;
 use Bexio\Resources\Sales\ItemPositions\ItemPositionText;
 use Bexio\Resources\Sales\MwstType;
 use Bexio\Resources\Sales\Orders\Order;
+use Bexio\Resources\Sales\Orders\Requests\UpdateOrderRequest;
 use Bexio\Resources\Sales\Quotes\Enums\QuoteStatus;
 use Bexio\Resources\Sales\Quotes\Quote;
+use Bexio\Resources\Sales\Quotes\Requests\UpdateQuoteRequest;
 use Bexio\Resources\Sales\WriteOperation;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 function writePayloadCustomPosition(): array
 {
@@ -25,8 +31,10 @@ function writePayloadCustomPosition(): array
 
 /**
  * A fetched sales document, including the response fields that must never be written.
+ *
+ * @param array<int, string> $without
  */
-function writePayloadDocument(string $class): Invoice|Order|Quote
+function writePayloadDocument(string $class, array $without = []): Invoice|Order|Quote
 {
     $payload = [
         'id' => 1, 'document_nr' => 'DOC-00001', 'title' => 'Write payload', 'contact_id' => 2,
@@ -41,7 +49,7 @@ function writePayloadDocument(string $class): Invoice|Order|Quote
         'positions' => [writePayloadCustomPosition()],
     ];
 
-    return $class::from($payload + match ($class) {
+    $payload += match ($class) {
         Invoice::class => [
             'kb_item_status_id' => InvoiceStatus::DRAFT->value, 'is_valid_to' => '2026-10-31', 'reference' => 'REF',
             'esr_id' => 1, 'qr_invoice_id' => 1, 'total_received_payments' => '0.000000',
@@ -59,7 +67,17 @@ function writePayloadDocument(string $class): Invoice|Order|Quote
             'delivery_address_type' => 0, 'delivery_address' => 'ACME AG', 'delivery_address_manual' => 'Delivery',
             'show_total' => true, 'kb_terms_of_payment_template_id' => 4,
         ],
-    });
+    };
+
+    return $class::from(array_diff_key($payload, array_flip($without)));
+}
+
+/**
+ * Bexio returns the project and addresses only as project_id, contact_address, and delivery_address.
+ */
+function writePayloadLiveDocument(string $class): Invoice|Order|Quote
+{
+    return writePayloadDocument($class, ['pr_project_id', 'contact_address_manual', 'delivery_address_manual']);
 }
 
 it('writes only writable sales document fields', function (string $class, WriteOperation $operation, array $keys) {
@@ -86,6 +104,45 @@ it('writes only writable sales document fields', function (string $class, WriteO
         'quote update' => [Quote::class, WriteOperation::UPDATE, $quote],
     ];
 });
+
+it('keeps the project link and manual addresses when updating a fetched sales document', function (string $class, string $request, array $specific) {
+    $mock = new MockClient([$request => MockResponse::make(writePayloadLiveDocument($class)->toArray())]);
+    $document = writePayloadLiveDocument($class)->attachClient((new BexioClient('mock-token'))->withMockClient($mock));
+    $document->title = 'New title';
+    $document->update();
+
+    expect($mock->getLastPendingRequest()->body()->all())->toEqual([
+        'title' => 'New title', 'contact_id' => 2, 'contact_sub_id' => null, 'user_id' => 1, 'pr_project_id' => 3,
+        'language_id' => 1, 'bank_account_id' => 1, 'currency_id' => 1, 'payment_type_id' => 1, 'header' => 'Header',
+        'footer' => 'Footer', 'mwst_type' => MwstType::INCLUDING->value, 'mwst_is_net' => false,
+        'show_position_taxes' => false, 'is_valid_from' => '2026-10-01', 'api_reference' => 'ERP-1',
+        'template_slug' => 'template', ...$specific,
+    ]);
+})->with([
+    'invoice' => [Invoice::class, UpdateInvoiceRequest::class, ['logopaper_id' => 1, 'is_valid_to' => '2026-10-31', 'reference' => 'REF']],
+    'order' => [Order::class, UpdateOrderRequest::class, ['logopaper_id' => 1, 'delivery_address_type' => 0]],
+    'quote' => [Quote::class, UpdateQuoteRequest::class, ['is_valid_until' => '2026-10-31', 'delivery_address_type' => 0, 'kb_terms_of_payment_template_id' => 4]],
+]);
+
+it('unlinks the project and blanks manual addresses only when asked to', function (string $class) {
+    $document = writePayloadLiveDocument($class);
+    $document->pr_project_id = null;
+    $document->contact_address_manual = '';
+
+    expect($document->toWritePayload(WriteOperation::UPDATE))
+        ->toHaveKey('pr_project_id', null)
+        ->toHaveKey('contact_address_manual', '')
+        ->not->toHaveKey('delivery_address_manual');
+
+    if (! $document instanceof Invoice) {
+        $document->delivery_address_manual = '';
+        expect($document->toWritePayload(WriteOperation::UPDATE))->toHaveKey('delivery_address_manual', '');
+    }
+})->with([Invoice::class, Order::class, Quote::class]);
+
+it('prefers an explicit pr_project_id over the returned project_id', function (string $class, ?int $projectId) {
+    expect($class::from(['project_id' => 3, 'pr_project_id' => $projectId])->pr_project_id)->toBe($projectId);
+})->with([Invoice::class, Order::class, Quote::class])->with([5, null]);
 
 it('omits a null tax mode on every sales document write', function (string $class, WriteOperation $operation) {
     $document = writePayloadDocument($class);

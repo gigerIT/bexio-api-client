@@ -89,6 +89,13 @@ $updated = $order->save();
 $updated->delete();
 ```
 
+## Project link and manual addresses
+
+A fetched document keeps its project link and manual addresses when you update it:
+
+- `pr_project_id` is filled from the returned `project_id`. Set `pr_project_id = null` after a fetch to unlink the project.
+- Null manual addresses are left out of the request, so Bexio keeps the current address. Set `contact_address_manual` or `delivery_address_manual` to `''` to blank it.
+
 ## Download A PDF
 
 ```php

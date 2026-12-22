@@ -149,6 +149,11 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
   - `toApi()`/`toUpdateApi()` are deprecated wrappers around `toWritePayload()`. Invoice, order, and quote creates all reject `document_nr` while automatic numbering is on, and all three reject a null `mwst_is_net` on create and update, so it is written only when set.
 - Keep helpers synced with invoice response payloads and `tests/Unit/Resources/Sales/Invoices/InvoiceDataTest.php`.
 
+### Project link and manual addresses on sales documents
+
+- Responses return `project_id`, `contact_address`, and `delivery_address`; writes take `pr_project_id`, `contact_address_manual`, and `delivery_address_manual`. On a live update of quotes, orders, and invoices, a null `pr_project_id` unlinks the project, a null or `''` manual address blanks it (not the documented fallback to the contact address), and omitted keys keep the current values. On create, null and omitted addresses both use the contact address.
+- `HydratesProjectLink` fills `pr_project_id` from `project_id`; the manual addresses use `#[Writable(omitNull: true)]`. Never fill them from `contact_address`/`delivery_address`, which Bexio also returns for addresses derived from the contact.
+
 ### Invoice query support
 
 - `src/Resources/Sales/Invoices/InvoiceQueryBuilder.php` and `src/Resources/Sales/Orders/OrderQueryBuilder.php` consume `SearchableQueryBuilder` for sales documents.

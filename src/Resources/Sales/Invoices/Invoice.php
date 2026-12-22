@@ -8,6 +8,7 @@ use Bexio\Resources\Sales\Comments\Enums\KbDocumentType;
 use Bexio\Resources\Sales\Comments\Traits\HasComments;
 use Bexio\Resources\Sales\Concerns\BuildsWritePayloads;
 use Bexio\Resources\Sales\Concerns\CreatesSalesDocumentsWithDeferredPositions;
+use Bexio\Resources\Sales\Concerns\HydratesProjectLink;
 use Bexio\Resources\Sales\Concerns\ResolvesKbDocumentId;
 use Bexio\Resources\Sales\DocumentCopyPayload;
 use Bexio\Resources\Sales\DocumentPdf;
@@ -55,6 +56,7 @@ class Invoice extends Resource implements KbDocumentContract
     use ResolvesKbDocumentId;
     use CreatesSalesDocumentsWithDeferredPositions;
     use BuildsWritePayloads;
+    use HydratesProjectLink;
 
     const DOCUMENT_TYPE = KbDocumentType::INVOICE;
 
@@ -126,6 +128,8 @@ class Invoice extends Resource implements KbDocumentContract
         public ?string                 $is_valid_from = null,
         public ?string                 $is_valid_to = null,
 
+        // Null blanks the address on update; omitting it keeps the current one.
+        #[Writable(omitNull: true)]
         public ?string                 $contact_address_manual = null,
 
         public ?string                 $reference = null,

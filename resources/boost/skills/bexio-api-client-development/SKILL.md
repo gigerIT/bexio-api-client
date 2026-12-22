@@ -234,6 +234,8 @@ Sales document payload rules:
   `true` (net prices). Leave it unset or `null` to use the Bexio default; null is never sent. This
   setting affects totals when `mwst_type` is `MwstType::INCLUDING`. `MwstType::EXCLUDING` and
   `MwstType::EXEMPT` calculate no tax; add VAT to net prices with `INCLUDING` and `mwst_is_net: true`.
+- Updating a fetched document keeps its project and manual addresses. Set `pr_project_id = null` to
+  unlink the project and a `*_manual` address to `''` to blank it; null addresses are not sent.
 
 Item payload rules:
 - Bexio item responses may hydrate `article_type_id` as `null`.

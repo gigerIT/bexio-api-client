@@ -96,3 +96,10 @@ formatted `contact_address` and `delivery_address` from the response.
 `project_id` is response metadata; write a project link using `pr_project_id`.
 `network_link` can be null. Use `template_slug` instead of deprecated logopaper
 identifiers. Disposable create/update was verified on 2026-10-02.
+
+A fetched document keeps its project link and manual addresses when you update it:
+
+- `pr_project_id` is filled from the returned `project_id`. Set `pr_project_id = null` after a fetch to unlink the project.
+- Null manual addresses are left out of the request, so Bexio keeps the current address. Set `contact_address_manual` or `delivery_address_manual` to `''` to blank it.
+
+`copy()` without a payload keeps the project of a fetched quote.
