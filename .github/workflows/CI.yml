@@ -41,9 +41,7 @@ jobs:
           php scripts/bexio-catalog.php --check
 
       - name: Run secret-independent contract tests
-        run: >-
-          php vendor/bin/pest --configuration=phpunit.offline.xml
-          --colors=always -v --parallel --processes=2
+        run: composer test:offline -- --colors=always -v
 
   Test:
     runs-on: ubuntu-latest
