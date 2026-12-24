@@ -2,28 +2,6 @@
 
 Laravel package for Bexio API. Uses `saloonphp/saloon` for HTTP connectors/requests, `spatie/laravel-data` for resource DTOs.
 
-## Project Snapshot
-
-- Package: `gigerit/bexio-api-client`
-- Runtime: PHP `^8.2`, `illuminate/support` `^10|^11|^12|^13`
-- Main entry points:
-  - `src/BexioClient.php`: Saloon connector for `https://api.bexio.com`
-  - `src/BexioAuth.php`: OAuth connector for `https://auth.bexio.com/realms/bexio/protocol/openid-connect`
-  - `src/BexioServiceProvider.php`: container binding, config merge, config publish
-  - `src/Facades/Bexio.php`: Laravel facade
-- Composer auto-discovers `Bexio\BexioServiceProvider` and `Bexio` facade alias.
-
-## Repository Layout
-
-- `src/`: package source
-- `src/Resources/`: API resources by domain: `Accounting`, `Banking`, `Contacts`, `Files`, `Items`, `Other`, `Projects`, `Purchase`, `Sales`
-- `config/bexio.php`: published package config
-- `tests/`: Pest + Orchestra Testbench suite
-- `docs/resources/`: segmented public usage guides by domain/resource
-- `docs/CONTACTS.md`: legacy landing page pointing to segmented contacts guides
-- `docs/bexio-api-docs.md`: bundled Bexio reference
-- `README.md`: installation, auth, examples, resource coverage matrix
-
 ## Agent skills
 
 ### Upstream API synchronization
@@ -46,8 +24,8 @@ Domain documentation uses the single-context layout. See `docs/agents/domain.md`
 
 ## API Docs
 
-- The live API is the source of truth; every docs source below can disagree with live validation. Verify each assumption about fields, validation, endpoints, and behaviour with real requests against disposable records before relying on it, and record verified deviations as caveats in this file.
-- mcp: context7 `bexio api`
+- The live API is the source of truth; every docs source below can disagree with live validation. Verify each assumption about fields, validation, endpoints, and behaviour with real requests against disposable records before relying on it, and record verified deviations as caveats in the closest `AGENTS.md`: `src/Resources/Sales/AGENTS.md` for sales documents, this file otherwise.
+- Probe it from this repo with `php vendor/bin/testbench bexio:api GET /2.0/contact --query=limit=5 --json`, or `bexio:get`, `bexio:list` and `bexio:endpoints`. They use the `.env` token, and writes are live. Syntax: `docs/cli.md`.
 - Local: `docs/bexio-api-docs.md`
 - `README.md` is source of truth for documented endpoint coverage. Its `## Available Resources` tables list each bundled-doc endpoint and implementation status. Check there first for endpoint gaps, new resource planning, or existing coverage.
 
@@ -97,7 +75,6 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Response-only fields usually normal public properties outside constructor.
 - Create/update requests usually call `$resource->except(...)->toArray()` to strip response-only fields before JSON.
 - Preserve split. Do not put response-only API fields in constructor-promoted properties unless valid create/update payload fields.
-- Sales documents and item positions enforce the split: `toWritePayload(WriteOperation, ?KbDocumentType)` from `src/Resources/Sales/Concerns/BuildsWritePayloads.php` writes constructor-promoted properties, skips `#[ResponseOnly]`, and adds or narrows properties marked `#[Writable(on:, omitNull:, exceptFor:)]`. Record each live-verified write quirk as an attribute with a one-line comment on its property, covered by `tests/Unit/Resources/Sales/WritePayloadTest.php` and `tests/Resources/Sales/WritePayloadRequestsTest.php`. Rationale: `docs/adr/0001-write-payloads-from-constructor-fields.md`.
 
 ### Request Class Pattern
 
@@ -117,7 +94,6 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Public collection retrieval is `get()` only. Older `search()` builder API removed in current major-version work.
 - Searchable builders auto-switch from resource `INDEX_REQUEST` to dedicated `Search*Request` after any where-clause.
 - Resource-specific builders stay thin: domain sugar or endpoint context only, e.g. `withArchived()`, `forContact()`, invoice status/date helpers.
-- Sales document builders for invoices, orders, and quotes share `src/Resources/Sales/Concerns/BuildsSalesDocumentQueries.php`; keep concrete typed public helpers and override only endpoint-specific field names such as quote `is_valid_until`.
 - `QueryBuilder` still instantiates requests from constructor args. Resource-specific builders may override `indexRequestArguments()`, `searchRequestArguments()`, or `searchRequestQueryParameters()` when request constructor names or route context differ from fluent state.
 - Unmatched builder parameters (not bound to request constructor args) are forwarded onto the Saloon request query string. Zero-constructor and partial-constructor index requests therefore still receive `limit`/`offset`/`order_by` and resource-specific filters such as Tax `scope`/`date`/`types`.
 - v4 purchase list builders (`Bill`, `Expense`, `OutgoingPayment`) use `src/Resources/Purchase/Concerns/BuildsPageBasedListQueries.php`: `forPage()`/`orderBy()` emit `page`/`limit`/`order`/`sort`; `offset()` throws. Do not assume base `offset`/`order_by` on those resources.
@@ -139,37 +115,9 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 ## Important Resource-Specific Caveats
 
-### Invoice payload normalization
+### Sales documents
 
-- Live invoice payment creation rejects `payment_type_id` with HTTP 422. Keep it readable on `InvoicePayment` for v4 compatibility and omit it from payment writes. The invoice itself accepts `payment_type_id`.
-
-- `src/Resources/Sales/Invoices/Invoice.php` has custom API payload helpers:
-  - `createFromApiPayload()` backfills `invoice_date` from `is_valid_from` when needed.
-  - `collectFromApiPayload()` maps arrays through same normalization.
-  - `toApi()`/`toUpdateApi()` are deprecated wrappers around `toWritePayload()`. Invoice, order, and quote creates all reject `document_nr` while automatic numbering is on, and all three reject a null `mwst_is_net` on create and update, so it is written only when set.
-- Keep helpers synced with invoice response payloads and `tests/Unit/Resources/Sales/Invoices/InvoiceDataTest.php`.
-
-### Project link and manual addresses on sales documents
-
-- Responses return `project_id`, `contact_address`, and `delivery_address`; writes take `pr_project_id`, `contact_address_manual`, and `delivery_address_manual`. On a live update of quotes, orders, and invoices, a null `pr_project_id` unlinks the project, a null or `''` manual address blanks it (not the documented fallback to the contact address), and omitted keys keep the current values. On create, null and omitted addresses both use the contact address.
-- `HydratesProjectLink` fills `pr_project_id` from `project_id`; the manual addresses use `#[Writable(omitNull: true)]`. Never fill them from `contact_address`/`delivery_address`, which Bexio also returns for addresses derived from the contact.
-
-### Invoice query support
-
-- `src/Resources/Sales/Invoices/InvoiceQueryBuilder.php` and `src/Resources/Sales/Orders/OrderQueryBuilder.php` consume `SearchableQueryBuilder` for sales documents.
-- Invoice filtering uses `POST /2.0/kb_invoice/search` via `src/Resources/Sales/Invoices/Requests/SearchInvoicesRequest.php`.
-- Live API rejects literal `invoice_date` search field on `/2.0/kb_invoice/search`; use `validFrom()`, `validTo()`, or `validBetween()` against normalized `invoice_date`/validity dates.
-- Preferred helpers: `status()`, `statusIn()`, `validFrom()`, `validTo()`, `validBetween()`.
-
-### Order query support
-
-- Unfiltered order queries: `GET /2.0/kb_order` with `order_by`, `limit`, `offset` via `src/Resources/Sales/Orders/Requests/GetOrdersRequest.php`.
-- Order filtering: `POST /2.0/kb_order/search` via `src/Resources/Sales/Orders/Requests/SearchOrdersRequest.php`.
-- `src/Resources/Sales/Orders/OrderQueryBuilder.php` mirrors invoice builder: `status()`, `statusIn()`, `validFrom()`, `validTo()`, `validBetween()`.
-- Keep `Order::$kb_item_status_id` as `int`. `OrderStatus` maps documented states: pending `5`, done `6`, partial `15`, canceled `21`.
-- Live `GET /2.0/kb_order/{id}/repetition` answers 200 with an empty body for orders without a repetition, including after a delete; `getRepetition()` returns `null` only for that empty body.
-- Live order create and update reject `is_valid_to` and `reference` but accept and persist `mwst_is_net` and write-only `pr_project_id` (read back as `project_id`); `Order.php` attributes encode this.
-- Sales documents with `ItemPositionArticle` or `ItemPositionSubposition` are created empty, then all positions are added in order through item-position endpoints (`CreatesSalesDocumentsWithDeferredPositions`); positions with a `parent_id` throw before sending. Bexio rejects inline subpositions. A 2026-10-23 live probe accepted inline article positions with `article_id` on all three document types, so the original article rejection did not reproduce; keep deferring articles until a live test proves inline article creation through the package.
+Before you read or change anything in `src/Resources/Sales/` or its tests, read `src/Resources/Sales/AGENTS.md`. It holds the write payload, query and live API rules for invoices, orders, quotes, deliveries and item positions.
 
 ### Other task reminder payloads
 
@@ -177,15 +125,6 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Live task update rejects `have_remember` unless both `remember_type_id` and `remember_time_id` are submitted. Omit `have_remember` on update when reminder type/time are absent.
 - Live task responses use string booleans (`"false"` / `"true"`) in `has_reminder`, while the docs describe boolean `have_remember`. Normalize both inputs before DTO boolean casting; a plain cast turns `"false"` into `true`.
 - Country write endpoints require a valid `iso3166_alpha2`; update tests should preserve/send it even if the create response does not hydrate it.
-
-### Quote query support
-
-- Unfiltered quote queries: `GET /2.0/kb_offer` with `order_by`, `limit`, `offset` via `src/Resources/Sales/Quotes/Requests/GetQuotesRequest.php`.
-- Quote filtering: `POST /2.0/kb_offer/search` via `src/Resources/Sales/Quotes/Requests/SearchQuotesRequest.php`.
-- `src/Resources/Sales/Quotes/QuoteQueryBuilder.php` mirrors order builder: `status()`, `statusIn()`, `validFrom()`, `validTo()`, `validBetween()`.
-- Live API matches quote validity on `is_valid_until`; do not use `is_valid_to` in quote search helpers.
-- Quote conversion endpoints (`/2.0/kb_offer/{quote_id}/order` and `/2.0/kb_offer/{quote_id}/invoice`) require the quote to be accepted first. Disposable live tests can issue and accept a quote as setup; quote lifecycle actions remain separate endpoint work unless explicitly in scope.
-- Sales document conversion helpers synthesize explicit source-position payloads when callers omit positions. Live API rejects empty or null `positions` payloads for package-created source documents even though the docs describe the positions array as optional.
 
 ### Accounting search support
 
@@ -195,12 +134,6 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Calendar year filtering uses `POST /3.0/accounting/calendar_years/search`. Search clauses use API fields `start` and `end`, though `CalendarYear` DTO keeps `date_start` and `date_end`.
 - Calendar and business year API responses use `start` and `end`; DTOs expose these as `date_start` and `date_end` via input mapping.
 - Calendar year docs: end-date equality searches may need full timestamp; prefer `like` for end date unless exact API datetime known.
-
-### Invoice reminders need invoice context
-
-- `src/Resources/Sales/Invoices/InvoiceReminders/InvoiceReminder.php` overrides `find()` and `delete()` because endpoint needs both `kb_invoice_id` and reminder id.
-- `src/Resources/Sales/Invoices/InvoiceReminders/InvoiceReminderQueryBuilder.php` adds `forInvoice(int $invoiceId)` and custom request instantiation.
-- Invoice reminder listing, creation, search live under `/2.0/kb_invoice/{invoice_id}/kb_reminder`.
 
 ### Additional addresses need contact context
 
@@ -220,26 +153,6 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 - `src/Support/Concerns/HasOfficeLink.php` builds Office URLs from `SHOW_URL` and `Resource::OFFICE_BASE_URL`.
 - Resources using trait must provide matching `SHOW_URL` constant.
-
-### Deliveries have no nested comment/position APIs
-
-- Bexio comment and item-position endpoints only accept `kb_offer` / `kb_order` / `kb_invoice`.
-- `Delivery` must not set `DOCUMENT_TYPE` to `KbDocumentType::ORDER` or use `HasComments` / `HasPositions` / `HasSubItemPositions`.
-- Embedded delivery `positions` hydrate from show/index responses via `ItemPositionCast` only.
-
-### Polymorphic item positions
-
-- `src/Resources/Sales/ItemPositions/ItemPositionCast.php` maps item-position payloads by `type` to concrete DTO classes.
-- Supported types asserted in `tests/Unit/ItemPositionCastTest.php`.
-- Position write rules are attributes on `ItemPosition` (`type` inline only, `parent_id` on dedicated create only, `is_optional` never on invoices) and `ItemPositionArticle` (`article_id` on create and inline only). The create and update requests send `toWritePayload()` unchanged.
-- Live item-position widget schemas are stricter than the docs and may reject fields shown on documented create/update samples.
-- `ItemPositionArticle` has split write semantics: dedicated create accepts `article_id`, while article-position update rejects `article_id` and a null `parent_id` and silently ignores an integer `parent_id`. Do not reuse shared item-position payload assumptions without type-specific tests.
-- Any change touching item-position create/update serialization must include a mocked Saloon body assertion for the exact endpoint (`tests/Unit/Resources/Sales/ItemPositionMetadataTest.php`) and a live disposable sales-document test for the affected create/update flow. Creation-only coverage is not enough when update payloads differ.
-- If Bexio adds item position type, update enum, cast, and test together.
-
-- Fetched position totals, tax values, quantities, numbering and group totals are response metadata; they are never written because they are not constructor-promoted. Keep non-null parent IDs for supported nested creates.
-- Inline positions in a sales-document create require `type`, while a dedicated create rejects it (verified on custom). Inline positions reject any `parent_id` (even `null`), `id`, and fetched fields such as `internal_pos`, `pos`, `position_total`, `tax_value`, and `unit_name`; `KbPositionSubposition` is not supported inline. Document updates reject `positions`.
-- Quotes and orders accept `is_optional` on dedicated create and update for every position type and persist it for all but discount, whose responses omit it; inline custom positions accept it too. Invoices reject it on create, update, and inline.
 
 ### Item write payloads
 
@@ -268,10 +181,12 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 ## Testing Workflow
 
-- Working BEXIO_ACCESS_TOKEN always provided via .env locally and CI.
-- Stack: Pest v4 + Orchestra Testbench.
+- The live token is a Bexio personal access token, in `.env` (`BEXIO_ACCESS_TOKEN`) locally and in the `TEST_API_KEY` secret in CI. It expires; the one issued on 2026-10-23 lasted 60 days. When every endpoint answers 401, ask the user to renew it in both places.
 - Main files: `tests/Pest.php`, `tests/TestCase.php`, `phpunit.xml`.
-- Commands: `composer test`, `composer test:types`.
+- Commands:
+  - `composer test:offline`: the suite PR CI runs, without token or network, in seconds. For one file: `composer test:offline -- tests/Unit/ItemPositionCastTest.php`.
+  - `composer test:types`: PHPStan. CI does not run it, so run it for every change in `src/`.
+  - `composer test`: everything, including live writes to the shared Bexio account. For one live file: `php vendor/bin/pest tests/Resources/<path>`.
 
 ### Test helpers
 
@@ -296,7 +211,7 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 - `tests/TestCase.php` loads `LaravelDataServiceProvider` and `BexioServiceProvider`.
 - Test env loads package-root `.env` only when neither `BEXIO_ACCESS_TOKEN` nor `TEST_API_KEY` exists in process env, then sets `config('bexio.access_token')` from those vars.
-- Missing credentials are not normal locally/CI. If test cannot run, first assume missing remote fixtures/data, not missing auth.
+- If a live test cannot run while other endpoints answer, assume missing remote data before missing auth.
 - Full-account live tests must surface authorization and endpoint errors. For a known trial account, set `BEXIO_TEST_ACCOUNT_PLAN=trial`: only payroll, legacy IBAN/QR writes, and purchase-order writes use `testFullAccountClient()` to skip unavailable access explicitly. Contract tests still run; these skips do not prove live compatibility. Read-only tests may also skip when the account has no compatible data.
 - `tests/ArchitectureTest.php` bans debug helpers: `dd`, `dump`, `ray`, `sleep`.
 
@@ -304,7 +219,7 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 - Workflow: `.github/workflows/CI.yml`.
 - PR CI runs the locked PHP 8.4/8.5 graph, with at most two test workers, using
-  `php vendor/bin/pest --configuration=phpunit.offline.xml --parallel --processes=2`.
+  `composer test:offline`.
   This mode clears live account tokens, prevents unfaked Saloon requests and
   rejects missing fixtures instead of recording them. It covers existing unit,
   mocked-auth, architecture and endpoint-coverage contracts; it does not qualify
@@ -349,6 +264,7 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 
 ## Documentation Placement
 
+- `docs/CONTACTS.md` is only a landing page for old links; contacts guides live in `docs/resources/contacts/`.
 - Public package usage examples and resource-specific integration notes go in `docs/resources/<domain>/<resource>.md`.
 - Keep the consumer Boost skill `resources/boost/skills/bexio-api-client-development/SKILL.md` in sync when a change helps agents integrating this package. Boost copies only that `SKILL.md` into the consuming app's skill folders, so point it at package files as `vendor/gigerit/bexio-api-client/<path>`; repo-relative paths such as `docs/...` resolve against the app root there.
 
