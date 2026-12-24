@@ -25,7 +25,7 @@ Domain documentation uses the single-context layout. See `docs/agents/domain.md`
 ## API Docs
 
 - The live API is the source of truth; every docs source below can disagree with live validation. Verify each assumption about fields, validation, endpoints, and behaviour with real requests against disposable records before relying on it, and record verified deviations as caveats in the closest `AGENTS.md`: `src/Resources/Sales/AGENTS.md` for sales documents, this file otherwise.
-- Probe it from this repo with `php vendor/bin/testbench bexio:api GET /2.0/contact --query=limit=5 --json`, or `bexio:get`, `bexio:list` and `bexio:endpoints`. They use the `.env` token, and writes are live. Syntax: `docs/cli.md`.
+- Probe it from this repo with `php vendor/bin/testbench bexio:api GET /2.0/contact --query=limit=5 --json`, or `bexio:get`, `bexio:list` and `bexio:endpoints`. They use the `.env` token, and writes are live. Syntax: `docs/cli.md`. `testbench list` leaves a copy of `.env` at `vendor/orchestra/testbench-core/laravel/.env` that overrides the real one in tests; delete it when a renewed token still gets 401.
 - Local: `docs/bexio-api-docs.md`
 - `README.md` is source of truth for documented endpoint coverage. Its `## Available Resources` tables list each bundled-doc endpoint and implementation status. Check there first for endpoint gaps, new resource planning, or existing coverage.
 
