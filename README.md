@@ -664,7 +664,8 @@ See [employee and absence contracts](docs/resources/payroll/employees-and-absenc
 ## Testing
 
 ```sh
-composer test
+composer test:offline # unit and contract tests, no Bexio account needed
+composer test         # full suite, including live requests
 ```
 
 For a known trial test account, set `BEXIO_TEST_ACCOUNT_PLAN=trial` in `.env`.

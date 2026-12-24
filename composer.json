@@ -55,6 +55,7 @@
       "vendor/bin/pest"
     ],
     "test:parallel": "php vendor/bin/pest --colors=always -v -p",
+    "test:offline": "@php vendor/bin/pest --configuration=phpunit.offline.xml --parallel --processes=2",
     "test:types": "phpstan analyse --memory-limit=2G"
   },
   "minimum-stability": "stable",
