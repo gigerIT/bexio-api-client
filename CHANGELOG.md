@@ -1,5 +1,23 @@
 # Changelog
 
+## [4.14.5](https://github.com/gigerIT/bexio-api-client/compare/v4.14.4...v4.14.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* **milestones:** read the parent under its renamed response field ([#135](https://github.com/gigerIT/bexio-api-client/issues/135)) ([6eeee93](https://github.com/gigerIT/bexio-api-client/commit/6eeee93b651e6a0f92797952c13867f29b22adcb)), closes [#126](https://github.com/gigerIT/bexio-api-client/issues/126)
+* **milestones:** send the parent under the name Bexio accepts ([#136](https://github.com/gigerIT/bexio-api-client/issues/136)) ([97217b6](https://github.com/gigerIT/bexio-api-client/commit/97217b6f1532eb9c6bb7320c4bf293a232443d0a)), closes [#126](https://github.com/gigerIT/bexio-api-client/issues/126)
+
+
+### Documentation
+
+* **agents:** correct issue tracker commands and glossary file names ([#132](https://github.com/gigerIT/bexio-api-client/issues/132)) ([05aed95](https://github.com/gigerIT/bexio-api-client/commit/05aed952d383d2927b7adeca3289d4dda4b39007))
+
+
+### Tests
+
+* fail live tests on request errors instead of skipping ([#134](https://github.com/gigerIT/bexio-api-client/issues/134)) ([8422cb5](https://github.com/gigerIT/bexio-api-client/commit/8422cb5e459ede04f6bb432885445b636a277fe8))
+
 ## [4.14.4](https://github.com/gigerIT/bexio-api-client/compare/v4.14.3...v4.14.4) (2026-12-27)
 
 
