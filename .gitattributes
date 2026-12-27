@@ -1,0 +1,11 @@
+# Development files that are left out of the package archive.
+# Keep docs/: the bexio:endpoints command and the Boost skill read from it.
+/.agents            export-ignore
+/.claude            export-ignore
+/.github            export-ignore
+/.run               export-ignore
+/tests              export-ignore
+/phpstan.neon       export-ignore
+/phpunit.xml        export-ignore
+/phpunit.offline.xml export-ignore
+AGENTS.md           export-ignore
