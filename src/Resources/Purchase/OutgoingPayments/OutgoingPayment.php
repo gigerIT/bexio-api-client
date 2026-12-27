@@ -81,26 +81,21 @@ class OutgoingPayment extends Resource
 
     public function toUpdateApi(): array
     {
-        $updatable = [
-            'execution_date',
-            'amount',
-            'fee_type',
-            'is_salary_payment',
-            'reference_no',
-            'message',
-            'receiver_iban',
-            'receiver_name',
-            'receiver_street',
-            'receiver_house_no',
-            'receiver_city',
-            'receiver_postcode',
-            'receiver_country_code',
-        ];
-
         return $this->withoutNulls([
-            // Identifies the payment in the body, so only() and except() do not remove it.
             'payment_id' => $this->id,
-            ...array_intersect_key($this->toArray(), array_flip($updatable)),
+            'execution_date' => $this->execution_date,
+            'amount' => $this->amount,
+            'fee_type' => $this->fee_type,
+            'is_salary_payment' => $this->is_salary_payment,
+            'reference_no' => $this->reference_no,
+            'message' => $this->message,
+            'receiver_iban' => $this->receiver_iban,
+            'receiver_name' => $this->receiver_name,
+            'receiver_street' => $this->receiver_street,
+            'receiver_house_no' => $this->receiver_house_no,
+            'receiver_city' => $this->receiver_city,
+            'receiver_postcode' => $this->receiver_postcode,
+            'receiver_country_code' => $this->receiver_country_code,
         ]);
     }
 

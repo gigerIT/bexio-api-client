@@ -39,7 +39,7 @@ class Milestone extends Resource
     public static function prepareForPipeline(array $properties): array
     {
         if (isset($properties['parent_milestone_id'])) {
-            $properties['pr_parent_milestone_id'] = $properties['parent_milestone_id'];
+            $properties['pr_parent_milestone_id'] ??= $properties['parent_milestone_id'];
         }
 
         return $properties;

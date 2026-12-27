@@ -27,11 +27,6 @@ function fullTask(): Task
     return new Task(11, 1, '2026-01-01 08:00:00', 'Review', 9, 'Info', 2, 3, 4, 5, 6, 7, 8, true, 1, 2, 3);
 }
 
-function fullOutgoingPayment(): OutgoingPayment
-{
-    return new OutgoingPayment(id: 'payment-id', bill_id: 'bill-id', execution_date: '2026-01-05', amount: 1.25, message: 'Thanks', receiver_name: 'API');
-}
-
 function fullFile(): File
 {
     return File::from(['id' => 12, 'name' => 'Scan', 'is_archived' => false, 'source_type' => 'web', 'user_id' => 1, 'extension' => 'pdf']);
@@ -59,9 +54,6 @@ it('sends every writable field of a fully built resource', function (string $ope
 it('sends every updatable field of a fully built resource', function (Closure $resource, array $body) {
     expect(requestBody($resource(), 'UPDATE'))->toEqual($body);
 })->with([
-    'outgoing payment' => [fullOutgoingPayment(...), [
-        'payment_id' => 'payment-id', 'execution_date' => '2026-01-05', 'amount' => 1.25, 'message' => 'Thanks', 'receiver_name' => 'API',
-    ]],
     'file' => [fullFile(...), ['name' => 'Scan', 'is_archived' => false, 'source_type' => 'web']],
 ]);
 
@@ -75,10 +67,6 @@ it('sends only the selected fields', function (Closure $resource, array $body) {
     'task only' => [fn () => fullTask()->only('subject', 'project_id'), ['subject' => 'Review', 'pr_project_id' => 4]],
     'task reminder' => [fn () => fullTask()->only('has_reminder', 'remember_type_id', 'remember_time_id'), [
         'have_remember' => true, 'remember_type_id' => 1, 'remember_time_id' => 2,
-    ]],
-    'outgoing payment only' => [fn () => fullOutgoingPayment()->only('amount'), ['payment_id' => 'payment-id', 'amount' => 1.25]],
-    'outgoing payment except' => [fn () => fullOutgoingPayment()->except('id', 'message', 'receiver_name'), [
-        'payment_id' => 'payment-id', 'execution_date' => '2026-01-05', 'amount' => 1.25,
     ]],
     'file only' => [fn () => fullFile()->only('name'), ['name' => 'Scan']],
 ]);
@@ -100,7 +88,26 @@ it('sends only the fields set on a resource from useClient', function (string $c
     'payment create' => [Payment::class, ['message' => 'New'], 'CREATE', ['message' => 'New']],
     'payment update' => [Payment::class, ['uuid' => 'uuid', 'message' => 'New'], 'UPDATE', ['message' => 'New']],
     'payment allowance without a type' => [Payment::class, ['allowance' => 'no_fee'], 'CREATE', ['allowance' => 'no_fee']],
-    'outgoing payment update' => [OutgoingPayment::class, ['id' => 'payment-id', 'amount' => 2.5], 'UPDATE', ['payment_id' => 'payment-id', 'amount' => 2.5]],
     'purchase order create' => [PurchaseOrder::class, ['title' => 'New'], 'CREATE', ['title' => 'New']],
     'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New'], 'UPDATE', ['title' => 'New']],
+]);
+
+it('sends the full outgoing payment on update, even with a selection', function (Closure $select) {
+    $payment = new OutgoingPayment(
+        id: 'payment-id', bill_id: 'bill-id', payment_type: 'IBAN', execution_date: '2026-01-05', amount: 1.25,
+        fee_type: 'NO_FEE', is_salary_payment: false, reference_no: 'R1', message: 'Thanks', receiver_iban: 'CH00', receiver_name: 'API',
+        receiver_street: 'Street', receiver_house_no: '1', receiver_city: 'Bern', receiver_postcode: '3000', receiver_country_code: 'CH',
+    );
+
+    // The contract requires more than the changed field. Which fields Bexio needs is open: #141.
+    expect(requestBody($select($payment), 'UPDATE'))->toBe([
+        'payment_id' => 'payment-id', 'execution_date' => '2026-01-05', 'amount' => 1.25, 'fee_type' => 'NO_FEE',
+        'is_salary_payment' => false, 'reference_no' => 'R1', 'message' => 'Thanks', 'receiver_iban' => 'CH00', 'receiver_name' => 'API',
+        'receiver_street' => 'Street', 'receiver_house_no' => '1', 'receiver_city' => 'Bern', 'receiver_postcode' => '3000',
+        'receiver_country_code' => 'CH',
+    ]);
+})->with([
+    'no selection' => [fn (OutgoingPayment $payment) => $payment],
+    'only' => [fn (OutgoingPayment $payment) => $payment->only('amount')],
+    'except' => [fn (OutgoingPayment $payment) => $payment->except('execution_date')],
 ]);

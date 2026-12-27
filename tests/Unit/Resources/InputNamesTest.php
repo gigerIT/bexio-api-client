@@ -130,15 +130,19 @@ it('reads the property name of a milestone parent on the other paths', function 
     expect($create(Milestone::class, ['pr_parent_milestone_id' => 5])->pr_parent_milestone_id)->toBe(5);
 })->with('paths for the Bexio name');
 
-it('prefers the Bexio name when a payload has both names', function (string $resource, string $property, string $bexioName) {
-    $payload = [$property => 1, $bexioName => 2];
+it('prefers the Bexio name when a payload has both names', function () {
+    $payload = ['project_id' => 1, 'pr_project_id' => 2];
 
-    expect($resource::from($payload)->{$property})->toBe(2)
-        ->and($resource::validateAndCreate($payload)->{$property})->toBe(2);
-})->with([
-    'mapped' => [Note::class, 'project_id', 'pr_project_id'],
-    'milestone' => [Milestone::class, 'pr_parent_milestone_id', 'parent_milestone_id'],
-]);
+    expect(Note::from($payload)->project_id)->toBe(2)
+        ->and(Note::validateAndCreate($payload)->project_id)->toBe(2);
+});
+
+it('prefers the property name of a milestone parent when a payload has both names', function () {
+    $payload = ['pr_parent_milestone_id' => 1, 'parent_milestone_id' => 2];
+
+    expect(Milestone::from($payload)->pr_parent_milestone_id)->toBe(1)
+        ->and(Milestone::validateAndCreate($payload)->pr_parent_milestone_id)->toBe(1);
+});
 
 it('reports an invalid Bexio field of a nested resource', function () {
     InputNamesParent::validateAndCreate(['note' => ['pr_project_id' => 'abc']]);
