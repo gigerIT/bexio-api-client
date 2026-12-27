@@ -285,6 +285,7 @@ Conversion rules:
 - Leave project `document_nr` unset for automatic numbering. Null is omitted on
   create/update because the live form rejects it; explicit manual numbers are retained.
 - Milestone updates use PATCH. Preserve the project context when integrating milestones.
+  Set the parent with `pr_parent_milestone_id`; requests send it as `parent_milestone_id`.
 - Bank account postal/clearing identifiers can be strings; preserve leading zeros.
   Accounting response metadata is documented in
   `vendor/gigerit/bexio-api-client/docs/resources/accounting/response-metadata.md`.

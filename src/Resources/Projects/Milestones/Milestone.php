@@ -30,10 +30,21 @@ class Milestone extends Resource
         public ?int $id = null,
         public ?string $end_date = null,
         public ?string $comment = null,
-        // Bexio documents parent_milestone_id since 2026-12; the former name is read as well.
+        // Bexio's name is parent_milestone_id; the former name is still read.
         #[MapInputName('parent_milestone_id')]
         public ?int $pr_parent_milestone_id = null,
     ) {
+    }
+
+    public function toApi(): array
+    {
+        return [
+            'name' => $this->name,
+            'end_date' => $this->end_date,
+            'comment' => $this->comment,
+            // Bexio silently ignores the former name pr_parent_milestone_id.
+            'parent_milestone_id' => $this->pr_parent_milestone_id,
+        ];
     }
 
     public function forProject(int $projectId): static

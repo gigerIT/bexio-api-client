@@ -31,13 +31,12 @@ it('builds milestone requests with project context', function () {
     $body->setAccessible(true);
 
     expect($body->invoke(new CreateMilestoneRequest($milestone)))
-        ->toMatchArray([
+        ->toBe([
             'name' => 'Planning',
             'end_date' => '2026-05-31',
             'comment' => 'Initial planning',
-            'pr_parent_milestone_id' => 789,
-        ])
-        ->not->toHaveKeys(['id', 'project_id']);
+            'parent_milestone_id' => 789,
+        ]);
 });
 
 it('can create update fetch and delete a disposable milestone', function () {
