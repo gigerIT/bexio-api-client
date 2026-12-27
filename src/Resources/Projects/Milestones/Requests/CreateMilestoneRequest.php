@@ -28,7 +28,7 @@ class CreateMilestoneRequest extends Request implements HasBody
 
     protected function defaultBody(): array
     {
-        return $this->milestone->except('id', 'project_id')->toArray();
+        return $this->milestone->toApi();
     }
 
     public function createDtoFromResponse(Response $response): Milestone

@@ -18305,6 +18305,11 @@
           "at": "2026-12-27T09:09:15.911612+00:00",
           "fingerprint": "251aca4cfd117a5989ad4e0199e01c61113ec43527cccd2fc033f3b03c3b2139",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.464096+00:00",
+          "fingerprint": "251aca4cfd117a5989ad4e0199e01c61113ec43527cccd2fc033f3b03c3b2139",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },
@@ -18318,6 +18323,11 @@
           "at": "2026-12-27T09:09:15.911614+00:00",
           "fingerprint": "d262e077ddb87885707ddda31c054001d187cb11bb7d6ad5a38764c744a99366",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.535217+00:00",
+          "fingerprint": "d262e077ddb87885707ddda31c054001d187cb11bb7d6ad5a38764c744a99366",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },
@@ -18504,6 +18514,11 @@
           "at": "2026-12-27T09:09:15.911617+00:00",
           "fingerprint": "34bd684fb098e44825f28f80967c82c9a705c28cd8f14c623ed1da9d65294b6e",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.614135+00:00",
+          "fingerprint": "34bd684fb098e44825f28f80967c82c9a705c28cd8f14c623ed1da9d65294b6e",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },
@@ -19418,6 +19433,11 @@
           "at": "2026-12-27T09:09:15.911651+00:00",
           "fingerprint": "85c30ed08ba585a026605c57b6bdbb6a2b08f5dff394674cf292cdd0a78adbe8",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.692826+00:00",
+          "fingerprint": "85c30ed08ba585a026605c57b6bdbb6a2b08f5dff394674cf292cdd0a78adbe8",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },
@@ -20405,6 +20425,11 @@
           "at": "2026-12-27T09:09:15.911684+00:00",
           "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.772326+00:00",
+          "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },
@@ -21999,6 +22024,11 @@
           "at": "2026-12-27T09:09:15.911749+00:00",
           "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
           "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
+        },
+        {
+          "at": "2026-12-27T19:04:17.860709+00:00",
+          "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
+          "text": "Evidence: live run 52156421116 (2026-12-27): Bexio created a child milestone sent with pr_parent_milestone_id, but dropped the parent without an error, and the response had only parent_milestone_id. Milestone reads both names and now writes parent_milestone_id. Next action: when the live test 'it keeps the parent of a disposable milestone' is green on main, record this item as implemented."
         }
       ]
     },

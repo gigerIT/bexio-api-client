@@ -20,3 +20,6 @@ Source: [create project](https://docs.bexio.com/#operation/v2CreateProject).
 See the official [edit milestone operation](https://docs.bexio.com/#operation/EditMilestone).
 Keep project context on the DTO by creating it with `project_id` or using
 `Milestone::useClient($client)->forProject($projectId)` for lookups.
+
+Set the parent with `pr_parent_milestone_id`. Requests send it as Bexio's
+`parent_milestone_id`; `toArray()` keeps the property name.
