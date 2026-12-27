@@ -6305,6 +6305,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | quote_id required | integer  Example: 1 the id of the quote |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -6735,7 +6740,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -6949,7 +6954,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8327,7 +8332,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8529,7 +8534,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8699,6 +8704,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | order_id required | integer  Example: 1 the id of the order |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -10552,6 +10562,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | invoice_id required | integer  Example: 1 the id of the invoice |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -12174,6 +12189,11 @@ _bearerAuth_
 | --- | --- |
 | invoice_id required | integer  Example: 1 the id of the invoice |
 | reminder_id required | integer  Example: 1 the id of the reminder |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
