@@ -3,8 +3,10 @@
 use Bexio\BexioClient;
 use Bexio\Resources\Accounting\Accounts\Account;
 use Bexio\Resources\Accounting\Accounts\Requests\GetAccountsRequest;
+use Bexio\Resources\Accounting\CalendarYears\CalendarYear;
 use Bexio\Resources\Accounting\Taxes\Requests\GetTaxesRequest;
 use Bexio\Resources\Accounting\Taxes\Tax;
+use Bexio\Resources\Banking\BankAccounts\BankAccount;
 use Bexio\Resources\Contacts\Contacts\Contact;
 use Bexio\Resources\Other\Users\User;
 use Bexio\Resources\Projects\Projects\Project;
@@ -170,4 +172,33 @@ function testSalesAccount(): Account
 function testAccountId(): int
 {
     return testSalesAccount()->id;
+}
+
+function testBankAccountWithIban(BexioClient $client): BankAccount
+{
+    foreach (BankAccount::useClient($client)->all() as $account) {
+        if (($account->iban_nr ?? '') !== '') {
+            return $account;
+        }
+    }
+
+    \PHPUnit\Framework\Assert::markTestSkipped('No bank account with IBAN available');
+}
+
+/** Bexio rejects payment execution dates on weekends. */
+function nextPaymentExecutionDate(): string
+{
+    return now()->addWeekday()->toDateString();
+}
+
+/** Bexio answers 404 "There is no specified Calendar Year" for dates outside the account's calendar years. */
+function skipWithoutCalendarYearFor(BexioClient $client, string $date): void
+{
+    foreach (CalendarYear::useClient($client)->all() as $year) {
+        if (substr($year->date_start, 0, 10) <= $date && $date <= substr($year->date_end, 0, 10)) {
+            return;
+        }
+    }
+
+    \PHPUnit\Framework\Assert::markTestSkipped("The test account has no calendar year for {$date}");
 }

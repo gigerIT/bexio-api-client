@@ -1,21 +1,17 @@
 <?php
 
-use Bexio\Resources\Banking\BankAccounts\BankAccount;
 use Bexio\Resources\Banking\Payments\Payment;
 use Bexio\Resources\Banking\Payments\PaymentRecipient;
 
 it('creates updates and deletes an unsubmitted v4 banking payment', function (string $type, string $iban, ?string $reference) {
     $client = testClient();
-    $bank = BankAccount::useClient($client)->query()->first();
-    if ($bank?->uuid === null) {
-        test()->markTestSkipped('No bank account UUID available');
-    }
+    $bank = testBankAccountWithIban($client);
     $payment = (new Payment(
         recipient: PaymentRecipient::from([
             'name' => 'API sync test', 'iban' => $iban,
             'address' => ['street_name' => 'Teststrasse', 'house_number' => '1', 'zip' => '8000', 'city' => 'Zurich', 'country_code' => 'CH'],
         ]),
-        amount: 1.25, currency: 'CHF', execution_date: date('Y-m-d', strtotime('+7 days')),
+        amount: 1.25, currency: 'CHF', execution_date: nextPaymentExecutionDate(),
         allowance: $type === 'iban' ? 'fee_split' : null, is_salary: false, type: $type, account_id: $bank->uuid,
         additional_information: 'API sync disposable payment',
         qr_reference_number: $reference,

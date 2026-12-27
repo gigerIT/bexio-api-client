@@ -14,7 +14,12 @@ use Illuminate\Support\Str;
 
 it('round trips an outgoing payment for its own bill', function (string $type) {
     $client = testClient();
-    $bank = BankAccount::useClient($client)->query()->first();
+    $executionDate = nextPaymentExecutionDate();
+    skipWithoutCalendarYearFor($client, date('Y-m-d'));
+    skipWithoutCalendarYearFor($client, $executionDate);
+    $bank = $type === 'MANUAL'
+        ? BankAccount::useClient($client)->query()->first()
+        : testBankAccountWithIban($client);
     $tax = Tax::useClient($client)->query()->types('pre_tax')->date(date('Y-m-d'))->first();
     if ($bank === null || $tax === null) {
         test()->markTestSkipped('No bank account or purchase tax configured');
@@ -43,7 +48,7 @@ it('round trips an outgoing payment for its own bill', function (string $type) {
         }
         $bill = $bill->book();
         $payment = (new OutgoingPayment(
-            bill_id: $bill->id, payment_type: $type, execution_date: date('Y-m-d', strtotime('+7 days')),
+            bill_id: $bill->id, payment_type: $type, execution_date: $executionDate,
             amount: 1.25, currency_code: 'CHF', exchange_rate: 1, sender_bank_account_id: $bank->id,
             is_salary_payment: false,
             receiver_iban: $type === 'MANUAL' ? null : 'CH8100700110005554634',
@@ -56,12 +61,13 @@ it('round trips an outgoing payment for its own bill', function (string $type) {
             fee_type: $type === 'IBAN' ? 'NO_FEE' : null,
             reference_no: $type === 'QR' ? 'RF7812345' : null,
             sender_iban: $type === 'MANUAL' ? null : $bank->iban_nr,
-            sender_name: $type === 'MANUAL' ? null : $bank->owner,
-            sender_street: $type === 'MANUAL' ? null : $bank->owner_address,
-            sender_house_no: $type === 'MANUAL' ? null : (string) $bank->owner_house_number,
-            sender_postcode: $type === 'MANUAL' ? null : (string) $bank->owner_zip,
-            sender_city: $type === 'MANUAL' ? null : $bank->owner_city,
-            sender_country_code: $type === 'MANUAL' ? null : $bank->owner_country_code,
+            // Bexio rejects an empty sender address, and a bank account can lack the owner data.
+            sender_name: $type === 'MANUAL' ? null : ($bank->owner ?: 'API sync test'),
+            sender_street: $type === 'MANUAL' ? null : ($bank->owner_address ?: 'Teststrasse'),
+            sender_house_no: $type === 'MANUAL' ? null : (string) ($bank->owner_house_number ?: '1'),
+            sender_postcode: $type === 'MANUAL' ? null : (string) ($bank->owner_zip ?: '8000'),
+            sender_city: $type === 'MANUAL' ? null : ($bank->owner_city ?: 'Zurich'),
+            sender_country_code: $type === 'MANUAL' ? null : ($bank->owner_country_code ?: 'CH'),
         ))->attachClient($client)->create();
         $fetched = OutgoingPayment::useClient($client)->find($payment->id);
         $payments = OutgoingPayment::useClient($client)->query()->forBill($bill->id)->forPage(1, 5)->get();

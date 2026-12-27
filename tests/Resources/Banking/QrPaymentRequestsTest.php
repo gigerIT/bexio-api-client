@@ -2,30 +2,16 @@
 
 namespace Bexio\Resources\Banking;
 
-use Bexio\Resources\Banking\BankAccounts\BankAccount;
 use Bexio\Resources\Banking\LegacyPayments\Requests\DeleteLegacyPaymentRequest;
 use Bexio\Resources\Banking\QrPayments\QrPayment;
 use Bexio\Resources\Banking\Shared\BankPayment;
 use Bexio\Resources\Banking\Shared\BankPaymentAmount;
 use Bexio\Resources\Banking\Shared\BankPaymentRecipient;
-use DateTimeImmutable;
 use Saloon\Exceptions\Request\Statuses\ForbiddenException;
 
 it('covers QR payment create, get and update endpoints', function () {
     $client = testFullAccountClient();
-    $bankAccount = null;
-
-    foreach (BankAccount::useClient($client)->all() as $account) {
-        if ($account->id !== null && $account->iban_nr !== null) {
-            $bankAccount = $account;
-            break;
-        }
-    }
-
-    if (! $bankAccount instanceof BankAccount) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No bank account with IBAN available');
-    }
-
+    $bankAccount = testBankAccountWithIban($client);
     $createdPayment = null;
 
     try {
@@ -42,7 +28,7 @@ it('covers QR payment create, get and update endpoints', function () {
                     house_number: '1',
                 ),
                 iban: 'CH4431999123000889012',
-                execution_date: nextQrPaymentExecutionDate(),
+                execution_date: nextPaymentExecutionDate(),
                 is_salary_payment: false,
                 is_editing_restricted: false,
                 qr_reference_nr: '210000000003139471430009017',
@@ -82,14 +68,3 @@ it('covers QR payment create, get and update endpoints', function () {
         }
     }
 });
-
-function nextQrPaymentExecutionDate(): string
-{
-    $date = new DateTimeImmutable('tomorrow');
-
-    while ((int)$date->format('N') >= 6) {
-        $date = $date->modify('+1 day');
-    }
-
-    return $date->format('Y-m-d');
-}
