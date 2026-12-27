@@ -241,6 +241,136 @@
       "checks": [
         "composer test:offline: 270 passed, 1 skipped (2026-12-27)"
       ]
+    },
+    {
+      "key": "POST /3.0/projects/{project_id}/milestones",
+      "fingerprint": "85c30ed08ba585a026605c57b6bdbb6a2b08f5dff394674cf292cdd0a78adbe8",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.724568+00:00",
+      "outcome": "implemented",
+      "reason": "The parent field was renamed to parent_milestone_id. Create sends the new name; live run 52156421116 had shown that Bexio drops a parent sent as pr_parent_milestone_id. The live run used the serializer released in v4.14.5; the current one sends the same body for full milestones, which the exact-body tests assert.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/CreateMilestoneRequest.php": "e432cbddbc36cb72dccd7a1f121ca7ac08c8f55279d315d06eed2ea21fb4c376"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "PATCH /3.0/projects/{project_id}/milestones/{milestone_id}",
+      "fingerprint": "34bd684fb098e44825f28f80967c82c9a705c28cd8f14c623ed1da9d65294b6e",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.724756+00:00",
+      "outcome": "implemented",
+      "reason": "The documented PATCH route is used and the renamed parent_milestone_id is sent. Live, a renamed child keeps its parent and an update moves it to another parent. The live run used the serializer released in v4.14.5; the current one sends the same body for full milestones, which the exact-body tests assert.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/UpdateMilestoneRequest.php": "68e9890448e22492cf9649867651b380ed2599638748f477ee00ab521b0e6b3c"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "GET /3.0/projects/{project_id}/milestones/{milestone_id}",
+      "fingerprint": "d262e077ddb87885707ddda31c054001d187cb11bb7d6ad5a38764c744a99366",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.724957+00:00",
+      "outcome": "implemented",
+      "reason": "The renamed response field parent_milestone_id fills Milestone::$pr_parent_milestone_id; live fetches return the parent. The former name is still read.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/GetMilestoneRequest.php": "534c1f3aacb4e567215b81cee184d45495ce4f41dd90c0fbf362924461c48fc1"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "GET /3.0/projects/{project_id}/milestones",
+      "fingerprint": "251aca4cfd117a5989ad4e0199e01c61113ec43527cccd2fc033f3b03c3b2139",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.725117+00:00",
+      "outcome": "implemented",
+      "reason": "List rows use the same milestone schema and mapping: parent_milestone_id fills Milestone::$pr_parent_milestone_id. The parent in list rows is covered offline; the live list test checks the ids.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/GetMilestonesRequest.php": "b88e32b4de0249f4a768d0de1187278145fbe010851976ee0347bd5afe15abfc"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "component/schemas/milestone",
+      "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.725372+00:00",
+      "outcome": "implemented",
+      "reason": "Only the parent field changed, to parent_milestone_id. It is read into and written from Milestone::$pr_parent_milestone_id by the milestone list, show, create and update operations. The live run used the serializer released in v4.14.5; the current one sends the same body for full milestones, which the exact-body tests assert.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/CreateMilestoneRequest.php": "e432cbddbc36cb72dccd7a1f121ca7ac08c8f55279d315d06eed2ea21fb4c376",
+        "src/Resources/Projects/Milestones/Requests/UpdateMilestoneRequest.php": "68e9890448e22492cf9649867651b380ed2599638748f477ee00ab521b0e6b3c",
+        "src/Resources/Projects/Milestones/Requests/GetMilestoneRequest.php": "534c1f3aacb4e567215b81cee184d45495ce4f41dd90c0fbf362924461c48fc1",
+        "src/Resources/Projects/Milestones/Requests/GetMilestonesRequest.php": "b88e32b4de0249f4a768d0de1187278145fbe010851976ee0347bd5afe15abfc"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "component/schemas/v3Milestone",
+      "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:14.725374+00:00",
+      "outcome": "implemented",
+      "reason": "Only the parent field changed, to parent_milestone_id. It is read into and written from Milestone::$pr_parent_milestone_id by the milestone list, show, create and update operations. The live run used the serializer released in v4.14.5; the current one sends the same body for full milestones, which the exact-body tests assert.",
+      "files": {
+        "src/Resources/Projects/Milestones/Milestone.php": "2cdcc60da3c4f83b7bd2b11689c617a98e5bf181e6d16662aebccaad8389740f",
+        "tests/Resources/Projects/Milestones/MilestoneRequestsTest.php": "7b109a2292829b7848d1d88316378520fdf15f3a7be4c3a4519999607d58421a",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "src/Resources/Projects/Milestones/Requests/CreateMilestoneRequest.php": "e432cbddbc36cb72dccd7a1f121ca7ac08c8f55279d315d06eed2ea21fb4c376",
+        "src/Resources/Projects/Milestones/Requests/UpdateMilestoneRequest.php": "68e9890448e22492cf9649867651b380ed2599638748f477ee00ab521b0e6b3c",
+        "src/Resources/Projects/Milestones/Requests/GetMilestoneRequest.php": "534c1f3aacb4e567215b81cee184d45495ce4f41dd90c0fbf362924461c48fc1",
+        "src/Resources/Projects/Milestones/Requests/GetMilestonesRequest.php": "b88e32b4de0249f4a768d0de1187278145fbe010851976ee0347bd5afe15abfc"
+      },
+      "checks": [
+        "CI live run 52157029571 on main (97217b6): 529 passed, 46 skipped; 'it keeps the parent of a disposable milestone' passed for create, fetch, rename and change of parent.",
+        "composer test:offline: 287 passed, 1 skipped; composer test:types: passed (2026-12-27)"
+      ]
+    },
+    {
+      "key": "POST /3.0/projects/{project_id}/milestones/{milestone_id}",
+      "fingerprint": null,
+      "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
+      "resolved_at": "2026-12-27T19:23:25.848849+00:00",
+      "outcome": "already-current",
+      "reason": "The docs dropped the POST route and document PATCH instead, which UpdateMilestoneRequest sends. Reopened only because its evidence files changed with the renamed parent field; the method is unchanged.",
+      "files": {
+        "src/Resources/Projects/Milestones/Requests/UpdateMilestoneRequest.php": "68e9890448e22492cf9649867651b380ed2599638748f477ee00ab521b0e6b3c",
+        "tests/Unit/Resources/Projects/MilestonePayloadTest.php": "91a8a456ac035b94f511775d7fef671b963f2ec7c56461cc2141946cad08aa8e",
+        "docs/resources/projects/projects.md": "e16625fb1873abc2e6e670da30a439dfddba905a743f9efeb60b17356547eec5"
+      },
+      "checks": [
+        "composer test:offline: 287 passed, 1 skipped (2026-12-27)"
+      ]
     }
   ],
   "snapshot": "4e5a05dffa26714edd573d3afd4cdb10738d532c9fd3e82415fad046dd54538c",
@@ -255,7 +385,7 @@
     "snapshot_bytes": 326803,
     "seconds": 0.54
   },
-  "finished_at": "2026-12-27T09:09:16.038648+00:00",
+  "finished_at": "2026-12-27T19:23:25.927905+00:00",
   "pending_at_finish": {
     "DELETE /2.0/kb_invoice/{invoice_id}": {
       "fingerprint": "84abf261d4fbf7eaf6b23740f2c4d010c24b5814930c6b3b526dfb731c8c590f",
@@ -1205,32 +1335,6 @@
       "first_seen": "2026-12-27T09:08:38.302502+00:00",
       "notes": []
     },
-    "GET /3.0/projects/{project_id}/milestones": {
-      "fingerprint": "251aca4cfd117a5989ad4e0199e01c61113ec43527cccd2fc033f3b03c3b2139",
-      "reason": "changed",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911612+00:00",
-          "fingerprint": "251aca4cfd117a5989ad4e0199e01c61113ec43527cccd2fc033f3b03c3b2139",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
-        }
-      ]
-    },
-    "GET /3.0/projects/{project_id}/milestones/{milestone_id}": {
-      "fingerprint": "d262e077ddb87885707ddda31c054001d187cb11bb7d6ad5a38764c744a99366",
-      "reason": "changed",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911614+00:00",
-          "fingerprint": "d262e077ddb87885707ddda31c054001d187cb11bb7d6ad5a38764c744a99366",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
-        }
-      ]
-    },
     "GET /3.0/projects/{project_id}/packages": {
       "fingerprint": "eaac7b68fd4c9a68b718b0576868b4ce14324fe76b7c16f439efc018fb4272fc",
       "reason": "implementation-drift",
@@ -1403,19 +1507,6 @@
       "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
       "first_seen": "2026-12-27T09:08:38.302502+00:00",
       "notes": []
-    },
-    "PATCH /3.0/projects/{project_id}/milestones/{milestone_id}": {
-      "fingerprint": "34bd684fb098e44825f28f80967c82c9a705c28cd8f14c623ed1da9d65294b6e",
-      "reason": "added",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911617+00:00",
-          "fingerprint": "34bd684fb098e44825f28f80967c82c9a705c28cd8f14c623ed1da9d65294b6e",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
-        }
-      ]
     },
     "PATCH /3.0/projects/{project_id}/packages/{package_id}": {
       "fingerprint": "bd162886b993385ab2ce10a329394f4eb5dbb67412f117086d2c48a492f631ba",
@@ -2317,19 +2408,6 @@
       "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
       "first_seen": "2026-12-27T09:08:38.302502+00:00",
       "notes": []
-    },
-    "POST /3.0/projects/{project_id}/milestones": {
-      "fingerprint": "85c30ed08ba585a026605c57b6bdbb6a2b08f5dff394674cf292cdd0a78adbe8",
-      "reason": "changed",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911651+00:00",
-          "fingerprint": "85c30ed08ba585a026605c57b6bdbb6a2b08f5dff394674cf292cdd0a78adbe8",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
-        }
-      ]
     },
     "POST /3.0/projects/{project_id}/packages": {
       "fingerprint": "845f859179296a7794d9a6d18b31cdf7b083a5c08dde6b78c2cb24baab7deb7c",
@@ -3302,19 +3380,6 @@
           "at": "2026-12-27T09:09:15.911683+00:00",
           "fingerprint": "e5e487a018fde9eda4bc12e3895dd1751c6fb1d5a68bdbf07be71dac9b1c6fba",
           "text": "Evidence: compared the reviewed and observed contract field by field. Only links, descriptions, examples, readOnly markers, maximum lengths (intern_code 60, api_reference 80), required markers (round_factor, which Currency always sends on create), the is_optional marker of invoice and delivery positions, parameter locations and schema syntax changed; the client needs no change. Next action: review the implementation drift."
-        }
-      ]
-    },
-    "component/schemas/milestone": {
-      "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
-      "reason": "changed",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911684+00:00",
-          "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
         }
       ]
     },
@@ -4899,19 +4964,6 @@
         }
       ]
     },
-    "component/schemas/v3Milestone": {
-      "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
-      "reason": "changed",
-      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
-      "first_seen": "2026-12-27T09:08:38.302502+00:00",
-      "notes": [
-        {
-          "at": "2026-12-27T09:09:15.911749+00:00",
-          "fingerprint": "93c074899ad7e9bb99b1f617fbcb8bff004bc5dbb52df98f6d26bfedbb74b3d9",
-          "text": "Evidence: pr_parent_milestone_id was renamed to parent_milestone_id in requests and responses. Milestone still uses the old name. The local live token expired on 2026-12-22. Next action: create a parent and a child milestone on a disposable project, check which name the API accepts and returns, then map it."
-        }
-      ]
-    },
     "component/schemas/v3NextRefNr": {
       "fingerprint": "2a74e6b967f7731445f09b8433692f52b9c69203370e8c5ebe4f439acd6436a4",
       "reason": "implementation-drift",
@@ -5259,6 +5311,62 @@
       "reason": "implementation-drift",
       "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
       "first_seen": "2026-12-27T09:08:38.302502+00:00",
+      "notes": []
+    },
+    "GET /4.0/payroll/employees/{employeeId}/paystub-pdf/{year}/{month}": {
+      "fingerprint": "6d62e2aacb23c5cc55bceb825e1d6c6b582b7707790bd68aca870351dbebf2cc",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.810822+00:00",
+      "notes": []
+    },
+    "DELETE /4.0/banking/payments/{payment_id}": {
+      "fingerprint": "549c7d14d53a2fd2da502f4d951a135c3b4c446972ff31682c96770b65c618f3",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.815054+00:00",
+      "notes": []
+    },
+    "GET /4.0/payroll/employees/{employeeId}/absences": {
+      "fingerprint": "bf9654eb814ba801f66373c1dc1d93e7a75fa3029dd60c756aa3c7a636f91e3d",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.815245+00:00",
+      "notes": []
+    },
+    "POST /4.0/payroll/employees/{employeeId}/absences": {
+      "fingerprint": "10c2e4df7e86f0772ed77c7c79fc28478d895b3ad8d5453237fb7fb80ba3e4a1",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.815423+00:00",
+      "notes": []
+    },
+    "DELETE /4.0/payroll/employees/{employeeId}/absences/{absenceId}": {
+      "fingerprint": "1e26ca1a8f0cef880be5fcccbf5be1378ecec45c43023714b13a9be9506ac5cf",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.815627+00:00",
+      "notes": []
+    },
+    "GET /4.0/payroll/employees/{employeeId}/absences/{absenceId}": {
+      "fingerprint": "aca568df4a46b273bc9577c4fab8c35b93afa1dce76c4903407194f7e226bb0c",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.815813+00:00",
+      "notes": []
+    },
+    "PUT /4.0/payroll/employees/{employeeId}/absences/{absenceId}": {
+      "fingerprint": "c5d617768ff002531c0f08dbed9ebd602b72eb066215f92e02e63836d1db2096",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.816050+00:00",
+      "notes": []
+    },
+    "GET /4.0/payroll/employees/{employeeId}/paystub-pdf-download/{year}/{month}": {
+      "fingerprint": "0a082f5504eaf7c30e572839b832dedc90b113708cc17d624c600b7c3a9818ec",
+      "reason": "implementation-drift",
+      "base_snapshot": "8b1481c31c8e96b32f111585d15d3832deb6ad57c5023b740619df8788e45f8b",
+      "first_seen": "2026-12-27T19:23:14.816199+00:00",
       "notes": []
     }
   }
