@@ -6,11 +6,13 @@ namespace Bexio\Resources;
 
 use Bexio\BexioClient;
 use Bexio\Support\QueryBuilder;
+use Illuminate\Support\Arr;
 use LogicException;
 use ReflectionClass;
 use RuntimeException;
 use Saloon\Http\Request;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Support\DataConfig;
 use Throwable;
 
 class Resource extends Data
@@ -22,21 +24,21 @@ class Resource extends Data
     const DELETE_REQUEST = Request::class;
     const QUERY_BUILDER = QueryBuilder::class;
 
-    /** Bexio field name => property name, for properties named differently. Input may use either name. */
-    const INPUT_NAMES = [];
-
     const OFFICE_BASE_URL = 'https://office.bexio.com';
 
     private BexioClient $client;
 
     /**
-     * Unlike MapInputName, this runs before validation, which would drop the property name.
+     * Validation knows a property with MapInputName only under the mapped name and drops the property name.
      */
     public static function prepareForPipeline(array $properties): array
     {
-        foreach (static::INPUT_NAMES as $name => $property) {
-            if (array_key_exists($name, $properties)) {
-                $properties[$property] = $properties[$name];
+        foreach (app(DataConfig::class)->getDataClass(static::class)->properties as $property) {
+            if ($property->inputMappedName !== null
+                && isset($properties[$property->name])
+                && Arr::get($properties, $property->inputMappedName) === null
+            ) {
+                $properties[$property->inputMappedName] = $properties[$property->name];
             }
         }
 

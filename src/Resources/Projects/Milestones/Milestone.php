@@ -22,9 +22,6 @@ class Milestone extends Resource
     public const UPDATE_REQUEST = UpdateMilestoneRequest::class;
     public const DELETE_REQUEST = DeleteMilestoneRequest::class;
     public const QUERY_BUILDER = MilestoneQueryBuilder::class;
-    public const INPUT_NAMES = [
-        'parent_milestone_id' => 'pr_parent_milestone_id',
-    ];
 
     public function __construct(
         public ?int $project_id = null,
@@ -34,6 +31,18 @@ class Milestone extends Resource
         public ?string $comment = null,
         public ?int $pr_parent_milestone_id = null,
     ) {
+    }
+
+    /**
+     * Not MapInputName: models and validate() would then read only Bexio's name, and they read the property name so far.
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        if (isset($properties['parent_milestone_id'])) {
+            $properties['pr_parent_milestone_id'] = $properties['parent_milestone_id'];
+        }
+
+        return $properties;
     }
 
     public function toApi(): array

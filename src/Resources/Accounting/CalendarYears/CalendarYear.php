@@ -7,6 +7,7 @@ use Bexio\Resources\Accounting\CalendarYears\Requests\CreateCalendarYearRequest;
 use Bexio\Resources\Accounting\CalendarYears\Requests\GetCalendarYearRequest;
 use Bexio\Resources\Accounting\CalendarYears\Requests\GetCalendarYearsRequest;
 use Bexio\Resources\Resource;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method CalendarYearQueryBuilder query()
@@ -17,10 +18,6 @@ class CalendarYear extends Resource
     public const QUERY_BUILDER = CalendarYearQueryBuilder::class;
     public const SHOW_REQUEST = GetCalendarYearRequest::class;
     public const CREATE_REQUEST = CreateCalendarYearRequest::class;
-    public const INPUT_NAMES = [
-        'start' => 'date_start',
-        'end' => 'date_end',
-    ];
 
     public ?string $created_at = null;
     public ?string $updated_at = null;
@@ -28,7 +25,9 @@ class CalendarYear extends Resource
     public function __construct(
         public ?int $id = null,
         public ?string $uuid = null,
+        #[MapInputName('start')]
         public ?string $date_start = null,
+        #[MapInputName('end')]
         public ?string $date_end = null,
         public ?string $year = null,
         public ?bool $is_vat_subject = null,

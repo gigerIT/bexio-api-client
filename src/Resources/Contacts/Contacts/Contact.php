@@ -13,6 +13,7 @@ use Bexio\Resources\Contacts\Contacts\Requests\RestoreContactRequest;
 use Bexio\Resources\Contacts\Contacts\Requests\UpdateContactRequest;
 use Bexio\Resources\Resource;
 use Bexio\Support\Concerns\HasOfficeLink;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method ContactQueryBuilder query()
@@ -27,9 +28,6 @@ class Contact extends Resource
     const UPDATE_REQUEST = UpdateContactRequest::class;
     const DELETE_REQUEST = DeleteContactRequest::class;
     const QUERY_BUILDER = ContactQueryBuilder::class;
-    const INPUT_NAMES = [
-        'title_id' => 'titel_id',
-    ];
 
     public const SHOW_URL = '/index.php/kontakt/show/id/{id}';
 
@@ -50,6 +48,7 @@ class Contact extends Resource
         public ?string $name_2 = null,
         public ?int $salutation_id = null,
         public ?string $salutation_form = null,
+        #[MapInputName('title_id')]
         public ?int $titel_id = null,
         public ?string $birthday = null,
         public ?string $street_name = null,

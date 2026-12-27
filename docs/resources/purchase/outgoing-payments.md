@@ -19,6 +19,10 @@ allows updates only for IBAN and QR payments. A manual payment must be deleted
 and recreated to change it. Financial-year and bill-state constraints still
 apply; the API reports them as request exceptions.
 
+Select fields with `only()` or `except()` directly before `update()`: the
+selection applies to one `toArray()` call, after which the update sends every
+field again.
+
 [Official contract](https://docs.bexio.com/#operation/ApiOutgoingPaymentList_GET),
 reviewed 2026-10-02. Tests create their own supplier and bill, and remove every
 payment before returning the bill to draft and deleting it.

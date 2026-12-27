@@ -12,6 +12,7 @@ use Bexio\Resources\Other\Tasks\Requests\GetTasksRequest;
 use Bexio\Resources\Other\Tasks\Requests\GetTaskStatusesRequest;
 use Bexio\Resources\Other\Tasks\Requests\UpdateTaskRequest;
 use Bexio\Resources\Resource;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method TaskQueryBuilder query()
@@ -24,10 +25,6 @@ class Task extends Resource
     public const CREATE_REQUEST = CreateTaskRequest::class;
     public const UPDATE_REQUEST = UpdateTaskRequest::class;
     public const DELETE_REQUEST = DeleteTaskRequest::class;
-    public const INPUT_NAMES = [
-        'pr_project_id' => 'project_id',
-        'have_remember' => 'has_reminder',
-    ];
 
     public function __construct(
         public ?int $id = null,
@@ -38,11 +35,13 @@ class Task extends Resource
         public ?string $info = null,
         public ?int $contact_id = null,
         public ?int $sub_contact_id = null,
+        #[MapInputName('pr_project_id')]
         public ?int $project_id = null,
         public ?int $entry_id = null,
         public ?int $module_id = null,
         public ?int $todo_status_id = null,
         public ?int $todo_priority_id = null,
+        #[MapInputName('have_remember')]
         public ?bool $has_reminder = null,
         public ?int $remember_type_id = null,
         public ?int $remember_time_id = null,
