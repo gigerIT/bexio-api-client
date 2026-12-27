@@ -560,8 +560,7 @@ See [timesheet tracking payloads](docs/resources/projects/timesheets.md).
 |  | `GET /3.0/projects/{project_id}/milestones` | ✅ |
 |  | `POST /3.0/projects/{project_id}/milestones` | ✅ |
 |  | `GET /3.0/projects/{project_id}/milestones/{milestone_id}` | ✅ |
-|  | `POST /3.0/projects/{project_id}/milestones/{milestone_id}` | ⚠️ Documented method returns 404; [use PATCH](docs/resources/projects/projects.md) |
-|  | `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}` | ✅ Verified live update method |
+|  | `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}` | ✅ |
 |  | `DELETE /3.0/projects/{project_id}/milestones/{milestone_id}` | ✅ |
 |  | `GET /3.0/projects/{project_id}/packages` | ✅ |
 |  | `POST /3.0/projects/{project_id}/packages` | ✅ |

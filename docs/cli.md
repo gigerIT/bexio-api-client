@@ -59,7 +59,7 @@ php artisan bexio:api POST /2.0/kb_invoice/search --body=- --json <<'JSON'
 JSON
 ```
 
-Discovery uses the installed package's offline OpenAPI snapshot. Use the exact path template from the results for `--describe`, quoting paths with braces. Look in `operation` for parameters, descriptions, examples and response schemas. Follow references through `definitions`. Known differences appear in `live_note`. For example, milestone updates use PATCH even though the snapshot says POST. The catalog never limits which API paths you can call.
+Discovery uses the installed package's offline OpenAPI snapshot. Use the exact path template from the results for `--describe`, quoting paths with braces. Look in `operation` for parameters, descriptions, examples and response schemas. Follow references through `definitions`. Known differences appear in `live_note`. For example, invoice searches use `is_valid_from` instead of `invoice_date`. The catalog never limits which API paths you can call.
 
 Use GET, POST, PUT, PATCH or DELETE with a relative path on the client's API host. Pass query parameters separately. Repeat `--header='Name: value'` for custom headers. JSON input accepts inline text, `@filename` or `-` for standard input. Multipart requests use repeatable `--file=name=path` and `--form=name=value` instead of JSON.
 

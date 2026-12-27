@@ -284,8 +284,7 @@ Conversion rules:
   require reminder type/time before sending that flag.
 - Leave project `document_nr` unset for automatic numbering. Null is omitted on
   create/update because the live form rejects it; explicit manual numbers are retained.
-- Milestone updates use PATCH: the documented POST method returns 404 on the live
-  API. Preserve the request method and project context when integrating milestones.
+- Milestone updates use PATCH. Preserve the project context when integrating milestones.
 - Bank account postal/clearing identifiers can be strings; preserve leading zeros.
   Accounting response metadata is documented in
   `vendor/gigerit/bexio-api-client/docs/resources/accounting/response-metadata.md`.
@@ -360,6 +359,8 @@ composer test:types
 - Bind a client with `useClient()` for static reads and `attachClient()` for instance writes.
 - Reuse existing request and DTO patterns from the nearest resource instead of inventing new ones.
 - Keep query-builder APIs fluent and Laravel-like; collection retrieval should end with `get()` or `first()`.
+- On HTTP 429, wait for `RateLimit-Reset` (seconds) before retrying: Bexio temporarily bans clients
+  that keep sending requests, and the ban cannot be lifted manually.
 - If adding response-only fields, update outgoing payload filtering and relevant tests together.
 - When changing package architecture or conventions, also update package guidance such as
   `AGENTS.md`, README usage, and any Boost skill content.

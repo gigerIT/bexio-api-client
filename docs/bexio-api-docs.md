@@ -820,7 +820,7 @@ Rate Limiting
 
 The bexio API enforces a rate limit that limits the number of requests a company can make per minute.
 
-If this limit is reached, the API will return a 429 status code to the client.
+If this limit is reached, the API will return a 429 status code to the client. Repeating requests to the API endpoints while being returned a 429 HTTP status code will result in an automatic temporary ban which cannot be manually removed.
 
 ### HTTP Headers
 
@@ -29155,7 +29155,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 
@@ -29229,7 +29229,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29254,7 +29254,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29324,7 +29324,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29368,7 +29368,7 @@ OK
 
 Validation error
 
-post/3.0/projects/{project\_id}/milestones/{milestone\_id}
+patch/3.0/projects/{project\_id}/milestones/{milestone\_id}
 
 Live Server
 
@@ -29395,7 +29395,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29420,7 +29420,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -33365,7 +33365,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 
@@ -33455,7 +33455,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
@@ -33545,7 +33545,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 
@@ -33614,7 +33614,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
@@ -33706,7 +33706,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
