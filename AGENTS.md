@@ -181,7 +181,8 @@ Before you read or change anything in `src/Resources/Sales/` or its tests, read 
 
 ## Testing Workflow
 
-- The live token is a Bexio personal access token, in `.env` (`BEXIO_ACCESS_TOKEN`) locally and in the `TEST_API_KEY` secret in CI. It expires; the one issued on 2026-10-23 lasted 60 days. When every endpoint answers 401, ask the user to renew it in both places.
+- The live token is a Bexio personal access token, in `.env` (`BEXIO_ACCESS_TOKEN`) locally and in the `TEST_API_KEY` secret in CI. It expires after 60 days. When every endpoint answers 401, ask the user to renew it in both places.
+- A renewed token can belong to a company with different data. When live tests fail without a code change, compare the update time in `gh secret list` with each run attempt (`gh run view <id> --attempt <n> --log`): `gh run list` shows a re-run under its original date.
 - Main files: `tests/Pest.php`, `tests/TestCase.php`, `phpunit.xml`.
 - Commands:
   - `composer test:offline`: the suite PR CI runs, without token or network, in seconds. For one file: `composer test:offline -- tests/Unit/ItemPositionCastTest.php`.
@@ -195,6 +196,7 @@ Before you read or change anything in `src/Resources/Sales/` or its tests, read 
   - `testMockClient()` for Saloon mock responses
   - cached helpers: `testSaleTax()`, `testSalesAccount()`, `testAccountId()`
 - `testSaleTax()` returns the account's first sales tax, a 0 % tax (`U00`) in the shared test account, so total or tax-amount assertions built on it pass for any tax mode. Tests that check tax amounts pick an active sales tax with `value > 0`, as in `tests/Resources/Sales/Invoices/InvoiceTaxModeTest.php`.
+- Payment tests take their date from `nextPaymentExecutionDate()` and their account from `testBankAccountWithIban()`: Bexio rejects weekend dates first and a sender account without IBAN only after that. Purchase flows also need a calendar year for every date they book; guard it with `skipWithoutCalendarYearFor()`.
 - Resource coverage should use real API requests. API key exists locally and CI. New API feature/resource tests should use `testClient()` and real Bexio endpoints, not mocks.
 - `tests/Resources/LiveApiOperationCoverageTest.php` guards exposed `SHOW_REQUEST` operations: any resource advertising `find()` must have live resource-level show coverage and a matching README coverage-table row.
 - Keep mocks/fixtures for narrow unit tests only: DTO, casting, request construction. Mocked tests alone are insufficient for new API features. Put tests that need no API in `tests/Unit/`: PR CI skips `tests/Resources/`, so a regression covered only there passes the PR.
