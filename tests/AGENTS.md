@@ -9,6 +9,7 @@ Rules for writing and running tests. They add to the repository's root `AGENTS.m
   - `testMockClient()` for Saloon mock responses
   - cached helpers: `testSaleTax()`, `testSalesAccount()`, `testAccountId()`
 - `testSaleTax()` returns the account's first sales tax, a 0 % tax (`U00`) in the shared test account, so total or tax-amount assertions built on it pass for any tax mode. Tests that check tax amounts pick an active sales tax with `value > 0`, as in `tests/Resources/Sales/Invoices/InvoiceTaxModeTest.php`.
+- Tests that need an existing item with a unit take it from `testItemWithUnit()`.
 - Payment tests take their date from `nextPaymentExecutionDate()` and their account from `testBankAccountWithIban()`: Bexio rejects weekend dates first and a sender account without IBAN only after that. Purchase flows also need a calendar year for every date they book; guard it with `skipWithoutCalendarYearFor()`.
 - Resource coverage should use real API requests. API key exists locally and CI. New API feature/resource tests should use `testClient()` and real Bexio endpoints, not mocks.
 - `tests/Resources/LiveApiOperationCoverageTest.php` guards exposed `SHOW_REQUEST` operations: any resource advertising `find()` must have live resource-level show coverage and a matching README coverage-table row.
@@ -27,5 +28,5 @@ Rules for writing and running tests. They add to the repository's root `AGENTS.m
 - `tests/TestCase.php` loads `LaravelDataServiceProvider` and `BexioServiceProvider`.
 - Test env loads package-root `.env` only when neither `BEXIO_ACCESS_TOKEN` nor `TEST_API_KEY` exists in process env, then sets `config('bexio.access_token')` from those vars.
 - If a live test cannot run while other endpoints answer, assume missing remote data before missing auth.
-- Full-account live tests must surface authorization and endpoint errors. For a known trial account, set `BEXIO_TEST_ACCOUNT_PLAN=trial`: only payroll, legacy IBAN/QR writes, and purchase-order writes use `testFullAccountClient()` to skip unavailable access explicitly. Contract tests still run; these skips do not prove live compatibility. Read-only tests may also skip when the account has no compatible data.
+- Live tests must surface authorization, validation, schema and endpoint errors: never skip from a `catch` around a request, which `tests/ArchitectureTest.php` rejects. Skip on an empty result, or before the request when the account's plan excludes the endpoint. For a known trial account, set `BEXIO_TEST_ACCOUNT_PLAN=trial`: only payroll, legacy IBAN/QR writes, and purchase-order writes use `testFullAccountClient()` to skip unavailable access explicitly. Contract tests still run; these skips do not prove live compatibility. Read-only tests may also skip when the account has no compatible data.
 - `tests/ArchitectureTest.php` bans debug helpers: `dd`, `dump`, `ray`, `sleep`.

@@ -2,7 +2,6 @@
 
 namespace Bexio\Resources\Sales\Quotes\Requests;
 
-use Bexio\Resources\Items\Items\Item;
 use Bexio\Resources\Sales\ItemPositions\Enums\ItemPositionType;
 use Bexio\Resources\Sales\ItemPositions\ItemPositionArticle;
 use Bexio\Resources\Sales\ItemPositions\ItemPositionCustom;
@@ -105,18 +104,7 @@ it('can get first Quote using query builder', function () use (&$testQuote) {
 it('can create a Quote with an article position', function () {
     $client = testClient();
     $createdQuote = null;
-
-    try {
-        $items = Item::useClient($client)->all();
-    } catch (\Throwable $exception) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $exception->getMessage());
-    }
-
-    $item = collect($items)->first(fn (Item $item): bool => $item->id !== null && $item->unit_id !== null);
-
-    if (! $item instanceof Item) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No item with a unit is available for article-position quote testing.');
-    }
+    $item = testItemWithUnit($client);
 
     $salesAccount = testSalesAccount();
     $text = $item->intern_name !== '' ? $item->intern_name : ($item->intern_code !== '' ? $item->intern_code : 'Article position');
@@ -151,11 +139,7 @@ it('can create a Quote with an article position', function () {
             ->and($articlePositions[0]->article_id)->toBe($item->id);
     } finally {
         if ($createdQuote instanceof Quote) {
-            try {
-                $createdQuote->attachClient($client)->delete();
-            } catch (\Throwable) {
-                // Cleanup failures should not hide the regression assertion result.
-            }
+            $createdQuote->attachClient($client)->delete();
         }
     }
 });

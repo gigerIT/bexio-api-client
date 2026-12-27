@@ -25,11 +25,7 @@ it('can get a Unit', function () {
 });
 
 it('can search Units', function () {
-    try {
-        $units = Unit::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Units endpoint unavailable: ' . $e->getMessage());
-    }
+    $units = Unit::useClient(testClient())->all();
 
     if (count($units) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No units available');

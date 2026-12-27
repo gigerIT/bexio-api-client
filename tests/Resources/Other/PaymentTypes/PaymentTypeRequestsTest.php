@@ -14,11 +14,7 @@ it('can get Payment Types', function () {
 });
 
 it('can search Payment Types', function () {
-    try {
-        $paymentTypes = PaymentType::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Payment types endpoint unavailable: ' . $e->getMessage());
-    }
+    $paymentTypes = PaymentType::useClient(testClient())->all();
 
     if (count($paymentTypes) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No payment types available');

@@ -6,11 +6,7 @@ use Bexio\Resources\Items\StockAreas\StockArea;
 use Bexio\Support\Data\SearchCriteria;
 
 it('can get Stock Areas', function () {
-    try {
-        $areas = StockArea::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock areas endpoint unavailable: ' . $e->getMessage());
-    }
+    $areas = StockArea::useClient(testClient())->all();
 
     if (count($areas) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock areas available');
@@ -22,11 +18,7 @@ it('can get Stock Areas', function () {
 });
 
 it('can search Stock Areas', function () {
-    try {
-        $areas = StockArea::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock areas endpoint unavailable: ' . $e->getMessage());
-    }
+    $areas = StockArea::useClient(testClient())->all();
 
     if (count($areas) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock areas available');
@@ -48,11 +40,7 @@ it('can search Stock Areas', function () {
 });
 
 it('can get first Stock Area using query builder', function () {
-    try {
-        $area = StockArea::useClient(testClient())->query()->first();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock areas endpoint unavailable: ' . $e->getMessage());
-    }
+    $area = StockArea::useClient(testClient())->query()->first();
 
     if (!$area) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock areas available');

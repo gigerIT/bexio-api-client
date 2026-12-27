@@ -6,11 +6,7 @@ use Bexio\Resources\Items\StockLocations\StockLocation;
 use Bexio\Support\Data\SearchCriteria;
 
 it('can get Stock Locations', function () {
-    try {
-        $locations = StockLocation::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock locations endpoint unavailable: ' . $e->getMessage());
-    }
+    $locations = StockLocation::useClient(testClient())->all();
 
     if (count($locations) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock locations available');
@@ -22,11 +18,7 @@ it('can get Stock Locations', function () {
 });
 
 it('can search Stock Locations', function () {
-    try {
-        $locations = StockLocation::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock locations endpoint unavailable: ' . $e->getMessage());
-    }
+    $locations = StockLocation::useClient(testClient())->all();
 
     if (count($locations) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock locations available');
@@ -48,11 +40,7 @@ it('can search Stock Locations', function () {
 });
 
 it('can get first Stock Location using query builder', function () {
-    try {
-        $location = StockLocation::useClient(testClient())->query()->first();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Stock locations endpoint unavailable: ' . $e->getMessage());
-    }
+    $location = StockLocation::useClient(testClient())->query()->first();
 
     if (!$location) {
         \PHPUnit\Framework\Assert::markTestSkipped('No stock locations available');

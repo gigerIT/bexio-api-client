@@ -6,11 +6,7 @@ use Bexio\Resources\Projects\BusinessActivities\BusinessActivity;
 use Bexio\Support\Data\SearchCriteria;
 
 it('can get Business Activities', function () {
-    try {
-        $activities = BusinessActivity::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Business activities endpoint unavailable: ' . $e->getMessage());
-    }
+    $activities = BusinessActivity::useClient(testClient())->all();
 
     if (count($activities) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No business activities available');
@@ -22,11 +18,7 @@ it('can get Business Activities', function () {
 });
 
 it('can get a Business Activity', function () {
-    try {
-        $activities = BusinessActivity::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Business activities endpoint unavailable: ' . $e->getMessage());
-    }
+    $activities = BusinessActivity::useClient(testClient())->all();
 
     if (count($activities) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No business activities available');
@@ -39,11 +31,7 @@ it('can get a Business Activity', function () {
 });
 
 it('can search Business Activities', function () {
-    try {
-        $activities = BusinessActivity::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Business activities endpoint unavailable: ' . $e->getMessage());
-    }
+    $activities = BusinessActivity::useClient(testClient())->all();
 
     if (count($activities) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No business activities available');
@@ -65,11 +53,7 @@ it('can search Business Activities', function () {
 });
 
 it('can get first Business Activity using query builder', function () {
-    try {
-        $activity = BusinessActivity::useClient(testClient())->query()->first();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Business activities endpoint unavailable: ' . $e->getMessage());
-    }
+    $activity = BusinessActivity::useClient(testClient())->query()->first();
 
     if (!$activity) {
         \PHPUnit\Framework\Assert::markTestSkipped('No business activities available');
