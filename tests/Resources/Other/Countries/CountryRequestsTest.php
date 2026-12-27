@@ -25,11 +25,7 @@ it('can get a Country', function () {
 });
 
 it('can search Countries', function () {
-    try {
-        $countries = Country::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Countries endpoint unavailable: ' . $e->getMessage());
-    }
+    $countries = Country::useClient(testClient())->all();
 
     if (count($countries) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No countries available');

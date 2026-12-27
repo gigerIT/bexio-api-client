@@ -14,11 +14,7 @@ it('can get Languages', function () {
 });
 
 it('can search Languages', function () {
-    try {
-        $languages = Language::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Languages endpoint unavailable: ' . $e->getMessage());
-    }
+    $languages = Language::useClient(testClient())->all();
 
     if (count($languages) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No languages available');

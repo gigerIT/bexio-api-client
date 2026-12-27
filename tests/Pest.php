@@ -8,6 +8,7 @@ use Bexio\Resources\Accounting\Taxes\Requests\GetTaxesRequest;
 use Bexio\Resources\Accounting\Taxes\Tax;
 use Bexio\Resources\Banking\BankAccounts\BankAccount;
 use Bexio\Resources\Contacts\Contacts\Contact;
+use Bexio\Resources\Items\Items\Item;
 use Bexio\Resources\Other\Users\User;
 use Bexio\Resources\Projects\Projects\Project;
 use Illuminate\Support\Collection;
@@ -183,6 +184,17 @@ function testBankAccountWithIban(BexioClient $client): BankAccount
     }
 
     \PHPUnit\Framework\Assert::markTestSkipped('No bank account with IBAN available');
+}
+
+function testItemWithUnit(BexioClient $client): Item
+{
+    foreach (Item::useClient($client)->all() as $item) {
+        if ($item->id !== null && $item->unit_id !== null) {
+            return $item;
+        }
+    }
+
+    \PHPUnit\Framework\Assert::markTestSkipped('No item with a unit available');
 }
 
 /** Bexio rejects payment execution dates on weekends. */

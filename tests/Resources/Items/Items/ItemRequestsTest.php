@@ -6,11 +6,7 @@ use Bexio\Resources\Items\Items\Item;
 use Bexio\Support\Data\SearchCriteria;
 
 it('can get Items', function () {
-    try {
-        $items = Item::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $e->getMessage());
-    }
+    $items = Item::useClient(testClient())->all();
 
     if (count($items) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No items available');
@@ -22,11 +18,7 @@ it('can get Items', function () {
 });
 
 it('can get an Item', function () {
-    try {
-        $items = Item::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $e->getMessage());
-    }
+    $items = Item::useClient(testClient())->all();
 
     if (count($items) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No items available');
@@ -39,11 +31,7 @@ it('can get an Item', function () {
 });
 
 it('can search Items', function () {
-    try {
-        $items = Item::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $e->getMessage());
-    }
+    $items = Item::useClient(testClient())->all();
 
     if (count($items) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No items available');
@@ -67,11 +55,7 @@ it('can search Items', function () {
 });
 
 it('can get first Item using query builder', function () {
-    try {
-        $item = Item::useClient(testClient())->query()->first();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $e->getMessage());
-    }
+    $item = Item::useClient(testClient())->query()->first();
 
     if (!$item) {
         \PHPUnit\Framework\Assert::markTestSkipped('No items available');

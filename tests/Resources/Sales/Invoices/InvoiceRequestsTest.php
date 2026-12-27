@@ -1,6 +1,5 @@
 <?php
 
-use Bexio\Resources\Items\Items\Item;
 use Bexio\Resources\Sales\Comments\Comment;
 use Bexio\Resources\Sales\Invoices\Invoice;
 use Bexio\Resources\Sales\Invoices\Enums\InvoiceStatus;
@@ -81,17 +80,7 @@ it('can create an Invoice with an article position', function () {
     $client = testClient();
     $createdInvoice = null;
 
-    try {
-        $items = Item::useClient($client)->all();
-    } catch (Throwable $exception) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $exception->getMessage());
-    }
-
-    $item = collect($items)->first(fn (Item $item): bool => $item->id !== null && $item->unit_id !== null);
-
-    if (! $item instanceof Item) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No item with a unit is available for article-position invoice testing.');
-    }
+    $item = testItemWithUnit($client);
 
     $salesAccount = testSalesAccount();
     $text = $item->intern_name !== '' ? $item->intern_name : ($item->intern_code !== '' ? $item->intern_code : 'Article position');
@@ -126,11 +115,7 @@ it('can create an Invoice with an article position', function () {
             ->and($articlePosition->article_id)->toBe($item->id);
     } finally {
         if ($createdInvoice instanceof Invoice) {
-            try {
-                $createdInvoice->attachClient($client)->delete();
-            } catch (Throwable) {
-                // Cleanup failures should not hide the regression assertion result.
-            }
+            $createdInvoice->attachClient($client)->delete();
         }
     }
 });

@@ -5,11 +5,7 @@ namespace Bexio\Resources\Banking;
 use Bexio\Resources\Banking\BankAccounts\BankAccount;
 
 it('can get Bank Accounts', function () {
-    try {
-        $accounts = BankAccount::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Bank accounts endpoint unavailable: ' . $e->getMessage());
-    }
+    $accounts = BankAccount::useClient(testClient())->all();
 
     if (empty($accounts)) {
         \PHPUnit\Framework\Assert::markTestSkipped('No bank accounts available');
@@ -21,11 +17,7 @@ it('can get Bank Accounts', function () {
 });
 
 it('can get a Bank Account', function () {
-    try {
-        $accounts = BankAccount::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Bank accounts endpoint unavailable: ' . $e->getMessage());
-    }
+    $accounts = BankAccount::useClient(testClient())->all();
 
     if (empty($accounts)) {
         \PHPUnit\Framework\Assert::markTestSkipped('No bank accounts available');

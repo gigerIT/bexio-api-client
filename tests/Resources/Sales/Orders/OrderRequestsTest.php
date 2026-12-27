@@ -1,6 +1,5 @@
 <?php
 
-use Bexio\Resources\Items\Items\Item;
 use Bexio\Resources\Sales\Invoices\Invoice;
 use Bexio\Resources\Sales\ItemPositions\Collections\ItemPositionCollection;
 use Bexio\Resources\Sales\ItemPositions\ItemPositionArticle;
@@ -141,17 +140,7 @@ it('can create an Order with an article position and convert it to an Invoice', 
     $createdOrder = null;
     $createdInvoice = null;
 
-    try {
-        $items = Item::useClient($client)->all();
-    } catch (Throwable $exception) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Items endpoint unavailable: ' . $exception->getMessage());
-    }
-
-    $item = collect($items)->first(fn (Item $item): bool => $item->id !== null && $item->unit_id !== null);
-
-    if (! $item instanceof Item) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No item with a unit is available for article-position order testing.');
-    }
+    $item = testItemWithUnit($client);
 
     $salesAccount = testSalesAccount();
     $text = $item->intern_name !== '' ? $item->intern_name : ($item->intern_code !== '' ? $item->intern_code : 'Article position');

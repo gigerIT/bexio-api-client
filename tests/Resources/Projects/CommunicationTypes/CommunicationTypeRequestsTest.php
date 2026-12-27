@@ -6,11 +6,7 @@ use Bexio\Resources\Projects\CommunicationTypes\CommunicationType;
 use Bexio\Support\Data\SearchCriteria;
 
 it('can get Communication Types', function () {
-    try {
-        $types = CommunicationType::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Communication types endpoint unavailable: ' . $e->getMessage());
-    }
+    $types = CommunicationType::useClient(testClient())->all();
 
     if (count($types) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No communication types available');
@@ -22,11 +18,7 @@ it('can get Communication Types', function () {
 });
 
 it('can get a Communication Type', function () {
-    try {
-        $types = CommunicationType::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Communication types endpoint unavailable: ' . $e->getMessage());
-    }
+    $types = CommunicationType::useClient(testClient())->all();
 
     if (count($types) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No communication types available');
@@ -39,11 +31,7 @@ it('can get a Communication Type', function () {
 });
 
 it('can search Communication Types', function () {
-    try {
-        $types = CommunicationType::useClient(testClient())->all();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Communication types endpoint unavailable: ' . $e->getMessage());
-    }
+    $types = CommunicationType::useClient(testClient())->all();
 
     if (count($types) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No communication types available');
@@ -65,11 +53,7 @@ it('can search Communication Types', function () {
 });
 
 it('can get first Communication Type using query builder', function () {
-    try {
-        $type = CommunicationType::useClient(testClient())->query()->first();
-    } catch (\Throwable $e) {
-        \PHPUnit\Framework\Assert::markTestSkipped('Communication types endpoint unavailable: ' . $e->getMessage());
-    }
+    $type = CommunicationType::useClient(testClient())->query()->first();
 
     if (!$type) {
         \PHPUnit\Framework\Assert::markTestSkipped('No communication types available');
