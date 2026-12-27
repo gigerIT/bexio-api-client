@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.14.4](https://github.com/gigerIT/bexio-api-client/compare/v4.14.3...v4.14.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* stop shipping development files and the Tests namespace to consumers ([#130](https://github.com/gigerIT/bexio-api-client/issues/130)) ([98f2290](https://github.com/gigerIT/bexio-api-client/commit/98f2290c3a609554378396cb19e4ef529c7f9381))
+
+
+### Documentation
+
+* **agents:** move test, CI and domain rules next to the code ([#129](https://github.com/gigerIT/bexio-api-client/issues/129)) ([a726bd5](https://github.com/gigerIT/bexio-api-client/commit/a726bd558ddce5e6703d2b17f1a78353e86822dc))
+
 ## [4.14.3](https://github.com/gigerIT/bexio-api-client/compare/v4.14.2...v4.14.3) (2026-12-27)
 
 
