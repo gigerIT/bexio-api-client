@@ -74,6 +74,8 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Constructor-promoted public properties = create/update payload fields.
 - Response-only fields usually normal public properties outside constructor.
 - Create/update requests usually call `$resource->except(...)->toArray()` to strip response-only fields before JSON.
+- To send a field under another name, rename its key in that array, as `Milestone::toApi()` does. A body built property by property ignores `only()`/`except()` and throws on the unset properties of a `useClient()` instance.
+- To read a field under a second name, map it in `prepareForPipeline()`. `MapInputName` makes `validateAndCreate()` drop the property name.
 - Preserve split. Do not put response-only API fields in constructor-promoted properties unless valid create/update payload fields.
 
 ### Request Class Pattern

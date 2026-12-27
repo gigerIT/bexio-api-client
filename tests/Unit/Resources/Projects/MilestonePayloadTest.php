@@ -6,6 +6,7 @@ use Bexio\Resources\Projects\Milestones\Requests\CreateMilestoneRequest;
 use Bexio\Resources\Projects\Milestones\Requests\GetMilestoneRequest;
 use Bexio\Resources\Projects\Milestones\Requests\GetMilestonesRequest;
 use Bexio\Resources\Projects\Milestones\Requests\UpdateMilestoneRequest;
+use Illuminate\Http\Request;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -52,3 +53,32 @@ it('writes the milestone parent under the name Bexio accepts', function (string 
         'name' => 'Child', 'end_date' => '2026-12-31', 'comment' => null, 'parent_milestone_id' => 5,
     ]);
 })->with([[CreateMilestoneRequest::class], [UpdateMilestoneRequest::class]]);
+
+it('accepts both parent names on every creation path', function (string $field, Closure $create) {
+    expect($create(['name' => 'Child', $field => 5])->pr_parent_milestone_id)->toBe(5);
+})->with(['parent_milestone_id', 'pr_parent_milestone_id'])->with([
+    'from' => [fn (array $payload) => Milestone::from($payload)],
+    'validateAndCreate' => [fn (array $payload) => Milestone::validateAndCreate($payload)],
+    'collect' => [fn (array $payload) => Milestone::collect([$payload])[0]],
+    'request' => [fn (array $payload) => Milestone::from(Request::create('/', 'POST', $payload))],
+]);
+
+it('sends only the selected milestone fields', function (string $requestClass) {
+    $milestone = fn () => new Milestone(project_id: 42, name: 'Child', id: 17, end_date: '2026-12-31', pr_parent_milestone_id: 5);
+    $body = fn (Milestone $milestone): array => (new $requestClass($milestone))->body()->all();
+
+    expect($body($milestone()->only('name')))->toBe(['name' => 'Child'])
+        ->and($body($milestone()->only('pr_parent_milestone_id')))->toBe(['parent_milestone_id' => 5])
+        ->and($body($milestone()->except('comment', 'pr_parent_milestone_id')))->toBe(['name' => 'Child', 'end_date' => '2026-12-31']);
+})->with([[CreateMilestoneRequest::class], [UpdateMilestoneRequest::class]]);
+
+it('sends only the fields set on a milestone from useClient', function (string $operation, string $requestClass) {
+    $mock = new MockClient([$requestClass => MockResponse::make(['id' => 17, 'name' => 'Renamed'])]);
+    $milestone = Milestone::useClient((new BexioClient('mock-token'))->withMockClient($mock))->forProject(42);
+    $milestone->id = 17;
+    $milestone->name = 'Renamed';
+
+    $milestone->{$operation}();
+
+    expect($mock->getLastPendingRequest()->body()->all())->toBe(['name' => 'Renamed']);
+})->with([['create', CreateMilestoneRequest::class], ['update', UpdateMilestoneRequest::class]]);
