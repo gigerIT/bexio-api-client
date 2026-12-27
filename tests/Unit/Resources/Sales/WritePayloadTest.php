@@ -4,6 +4,7 @@ use Bexio\BexioClient;
 use Bexio\Resources\Sales\Comments\Enums\KbDocumentType;
 use Bexio\Resources\Sales\Invoices\Enums\InvoiceStatus;
 use Bexio\Resources\Sales\Invoices\Invoice;
+use Bexio\Resources\Sales\Invoices\Requests\CopyInvoiceRequest;
 use Bexio\Resources\Sales\Invoices\Requests\UpdateInvoiceRequest;
 use Bexio\Resources\Sales\ItemPositions\Enums\ItemPositionType;
 use Bexio\Resources\Sales\ItemPositions\ItemPosition;
@@ -14,6 +15,7 @@ use Bexio\Resources\Sales\Orders\Order;
 use Bexio\Resources\Sales\Orders\Requests\UpdateOrderRequest;
 use Bexio\Resources\Sales\Quotes\Enums\QuoteStatus;
 use Bexio\Resources\Sales\Quotes\Quote;
+use Bexio\Resources\Sales\Quotes\Requests\CopyQuoteRequest;
 use Bexio\Resources\Sales\Quotes\Requests\UpdateQuoteRequest;
 use Bexio\Resources\Sales\WriteOperation;
 use Saloon\Http\Faking\MockClient;
@@ -122,6 +124,18 @@ it('keeps the project link and manual addresses when updating a fetched sales do
     'invoice' => [Invoice::class, UpdateInvoiceRequest::class, ['logopaper_id' => 1, 'is_valid_to' => '2026-10-31', 'reference' => 'REF']],
     'order' => [Order::class, UpdateOrderRequest::class, ['logopaper_id' => 1, 'delivery_address_type' => 0]],
     'quote' => [Quote::class, UpdateQuoteRequest::class, ['is_valid_until' => '2026-10-31', 'delivery_address_type' => 0, 'kb_terms_of_payment_template_id' => 4]],
+]);
+
+it('keeps the project link when copying a fetched sales document without a payload', function (string $class, string $request) {
+    $mock = new MockClient([$request => MockResponse::make(writePayloadLiveDocument($class)->toArray())]);
+    writePayloadLiveDocument($class)->attachClient((new BexioClient('mock-token'))->withMockClient($mock))->copy();
+
+    expect($mock->getLastPendingRequest()->body()->all())->toEqual([
+        'contact_id' => 2, 'is_valid_from' => '2026-10-01', 'pr_project_id' => 3, 'title' => 'Write payload',
+    ]);
+})->with([
+    'invoice' => [Invoice::class, CopyInvoiceRequest::class],
+    'quote' => [Quote::class, CopyQuoteRequest::class],
 ]);
 
 it('unlinks the project and blanks manual addresses only when asked to', function (string $class) {

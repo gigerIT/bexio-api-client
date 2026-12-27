@@ -272,6 +272,7 @@ class Invoice extends Resource implements KbDocumentContract
             contact_id: $this->contact_id,
             contact_sub_id: $this->contact_sub_id,
             is_valid_from: $this->is_valid_from,
+            pr_project_id: $this->pr_project_id,
             title: $this->title,
         );
     }
