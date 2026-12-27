@@ -123,7 +123,7 @@ it('keeps the project and manual addresses when only the title of a fetched sale
             if ($delivery !== []) {
                 expect($updated->delivery_address)->toContain('Manual warehouse');
             }
-            if ($updated instanceof Quote) {
+            if (! $updated instanceof Order) {
                 $copy = $updated->copy();
                 expect($copy->project_id)->toBe($project->id);
             }
