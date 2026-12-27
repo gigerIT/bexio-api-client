@@ -2,6 +2,8 @@
 
 use Bexio\BexioClient;
 use Bexio\Resources\Projects\Milestones\Milestone;
+use Bexio\Resources\Projects\Milestones\Requests\GetMilestoneRequest;
+use Bexio\Resources\Projects\Milestones\Requests\GetMilestonesRequest;
 use Bexio\Resources\Projects\Milestones\Requests\UpdateMilestoneRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockClient;
@@ -26,3 +28,18 @@ it('updates milestones with the live PATCH contract and retains project context'
         ]
     );
 });
+
+it('reads the milestone parent under its current and former response name', function (string $field) {
+    $payload = ['id' => 17, 'name' => 'Child', $field => 5];
+    $client = (new BexioClient('mock-token'))->withMockClient(new MockClient([
+        GetMilestoneRequest::class => MockResponse::make($payload),
+        GetMilestonesRequest::class => MockResponse::make([$payload]),
+    ]));
+
+    $found = Milestone::useClient($client)->forProject(42)->find(17);
+    $listed = Milestone::useClient($client)->query()->forProject(42)->get();
+
+    expect($found->pr_parent_milestone_id)->toBe(5)
+        ->and($listed[0]->pr_parent_milestone_id)->toBe(5)
+        ->and((new UpdateMilestoneRequest($found))->body()->all())->toHaveKey('pr_parent_milestone_id', 5);
+})->with(['parent_milestone_id', 'pr_parent_milestone_id']);
