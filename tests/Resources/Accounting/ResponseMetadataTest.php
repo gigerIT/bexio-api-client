@@ -30,7 +30,7 @@ it('preserves documented metadata from live list responses', function (string $r
     'account UUID' => [GetAccountsRequest::class, ['uuid' => 'uuid']],
     'calendar timestamps' => [GetCalendarYearsRequest::class, ['created_at' => 'created_at', 'updated_at' => 'updated_at']],
     'tax months' => [GetTaxesRequest::class, ['start_month' => 'start_month', 'end_month' => 'end_month']],
-    'bank account identifiers' => [GetBankAccountsRequest::class, ['uuid' => 'uuid', 'bc_nr' => 'bc_nr']],
+    'bank account UUID' => [GetBankAccountsRequest::class, ['uuid' => 'uuid']],
     'document template slug' => [GetDocumentTemplatesRequest::class, ['template_slug' => 'slug']],
     'delivery address type' => [GetDeliveriesRequest::class, ['delivery_address_type' => 'delivery_address_type']],
     'bill list metadata' => [GetBillsRequest::class, [
@@ -38,25 +38,27 @@ it('preserves documented metadata from live list responses', function (string $r
     ]],
 ]);
 
-it('preserves the bank account owner postcode', function () {
+it('preserves optional bank account identifiers', function (string $field) {
     $request = new GetBankAccountsRequest();
     $response = testClient()->send($request);
     $payload = $response->json();
     $resources = $request->createDtoFromResponse($response);
 
     foreach ($payload as $index => $row) {
-        if (isset($row['owner_zip'])) {
-            expect($resources[$index]->owner_zip)->toEqual($row['owner_zip']);
+        if (isset($row[$field])) {
+            expect($resources[$index]->{$field})->toEqual($row[$field]);
 
             return;
         }
     }
 
-    // The key is absent for some accounts. An unknown owner field would mean that Bexio renamed it.
-    $ownerFields = preg_grep('/^owner_/', array_keys(array_merge([], ...$payload)));
-    expect(array_diff($ownerFields, [
-        'owner_address', 'owner_house_number', 'owner_zip', 'owner_city', 'owner_country_code',
-    ]))->toBe([]);
+    // Bexio leaves out fields without data. An undocumented field would mean that it renamed one.
+    expect(array_values(array_diff(array_keys(array_merge([], ...$payload)), [
+        'id', 'uuid', 'name', 'type', 'remarks', 'account_id', 'currency_id', 'invoice_mode', 'qr_invoice_iban',
+        'owner', 'owner_address', 'owner_house_number', 'owner_zip', 'owner_city', 'owner_country_code',
+        'bank_name', 'bank_nr', 'bank_account_nr', 'bc_nr', 'iban_nr',
+        'is_esr', 'esr_besr_id', 'esr_post_account_nr', 'esr_payment_for_text', 'esr_in_favour_of_text',
+    ])))->toBe([]);
 
-    \PHPUnit\Framework\Assert::markTestSkipped('No bank account with an owner postcode available');
-});
+    \PHPUnit\Framework\Assert::markTestSkipped("No bank account with {$field} available");
+})->with(['owner_zip', 'bc_nr']);
