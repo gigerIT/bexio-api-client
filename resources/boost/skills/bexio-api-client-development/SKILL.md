@@ -236,6 +236,10 @@ Sales document payload rules:
   `MwstType::EXEMPT` calculate no tax; add VAT to net prices with `INCLUDING` and `mwst_is_net: true`.
 - Updating a fetched document keeps its project and manual addresses. Set `pr_project_id = null` to
   unlink the project and a `*_manual` address to `''` to blank it; null addresses are not sent.
+- An `Email` message for `send()` must contain `[Network Link]`, the only placeholder Bexio documents.
+  Fill in every other value first: sent invoices deliver web app placeholders such as `[Name 2]` or
+  `[Total]` as literal text, although the API call succeeds (quotes and reminders are untested). Example:
+  `new Email($to, 'Your invoice', "Hello {$name}, amount: {$total}. [Network Link]")`.
 
 Item payload rules:
 - Bexio item responses may hydrate `article_type_id` as `null`.

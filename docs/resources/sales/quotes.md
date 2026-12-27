@@ -103,3 +103,18 @@ A fetched document keeps its project link and manual addresses when you update i
 - Null manual addresses are left out of the request, so Bexio keeps the current address. Set `contact_address_manual` or `delivery_address_manual` to `''` to blank it.
 
 `copy()` without a payload keeps the project of a fetched quote.
+
+## Sending by email
+
+The message must contain `[Network Link]`, the only placeholder Bexio documents.
+Fill in every other value before sending; see [sending invoices](invoices.md#sending-by-email).
+
+```php
+use Bexio\Resources\Sales\Email\Email;
+
+$quote->send(new Email(
+    recipient_email: $recipient,
+    subject: 'Your quote',
+    message: "Hello {$name}, amount: {$total}. [Network Link]",
+));
+```
