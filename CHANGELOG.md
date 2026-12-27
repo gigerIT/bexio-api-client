@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.14.7](https://github.com/gigerIT/bexio-api-client/compare/v4.14.6...v4.14.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* accept property names on validated input and respect partial request bodies ([#142](https://github.com/gigerIT/bexio-api-client/issues/142)) ([0e52259](https://github.com/gigerIT/bexio-api-client/commit/0e522598c1f1f20c16285f6fc7b767ec67a1c81f))
+
 ## [4.14.6](https://github.com/gigerIT/bexio-api-client/compare/v4.14.5...v4.14.6) (2026-12-27)
 
 
