@@ -5,6 +5,11 @@ namespace Bexio\Resources\Sales\Email;
 
 use Bexio\Resources\Resource;
 
+/**
+ * The message must contain [Network Link], the only placeholder Bexio documents. Fill in every other value before
+ * sending: web app template placeholders such as [Name 2] or [Total] reached the recipient of a sent invoice as
+ * literal text. Quotes and reminders are untested.
+ */
 class Email extends Resource
 {
     public function __construct(

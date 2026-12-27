@@ -36,3 +36,20 @@ Set `payment_type_id` on the invoice. When recording a bank payment, pass
 `bank_account_id` on `InvoicePayment`. Bexio rejects `payment_type_id` on payment
 creation, so both `Invoice::createPayment()` and `InvoicePayment::create()` omit
 it even when supplied. You can still read it on a returned payment.
+
+## Sending by email
+
+The message must contain `[Network Link]`, the only placeholder Bexio documents.
+Fill in every other value before sending. Placeholders from the Bexio web app
+templates, such as `[Name 2]`, `[Date]`, `[Currency]`, `[Total]` or `[Payable By]`,
+reach the recipient as literal text, although the API call succeeds.
+
+```php
+use Bexio\Resources\Sales\Email\Email;
+
+$invoice->send(new Email(
+    recipient_email: $recipient,
+    subject: 'Your invoice',
+    message: "Hello {$name}, amount: {$total}. [Network Link]",
+));
+```

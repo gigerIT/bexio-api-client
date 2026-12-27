@@ -37,6 +37,21 @@ $created = $reminder->attachClient($client)->create();
 $created->delete();
 ```
 
+## Send A Reminder By Email
+
+The message must contain `[Network Link]`, the only placeholder Bexio documents.
+Fill in every other value before sending; see [sending invoices](invoices.md#sending-by-email).
+
+```php
+use Bexio\Resources\Sales\Email\Email;
+
+$reminder->send(new Email(
+    recipient_email: $recipient,
+    subject: 'Payment reminder',
+    message: "Hello {$name}, open amount: {$total}. [Network Link]",
+));
+```
+
 ## Notes
 
 - Invoice reminders are invoice-scoped. Call `forInvoice($invoiceId)` on the query builder before `get()` or filtered searches.
