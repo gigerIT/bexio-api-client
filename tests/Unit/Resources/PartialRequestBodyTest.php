@@ -1,0 +1,113 @@
+<?php
+
+use Bexio\BexioClient;
+use Bexio\Resources\Banking\Payments\Payment;
+use Bexio\Resources\Files\File;
+use Bexio\Resources\Other\Notes\Note;
+use Bexio\Resources\Other\Tasks\Task;
+use Bexio\Resources\Projects\Projects\Project;
+use Bexio\Resources\Purchase\OutgoingPayments\OutgoingPayment;
+use Bexio\Resources\Purchase\PurchaseOrders\PurchaseOrder;
+use Bexio\Resources\Resource;
+
+function requestBody(Resource $resource, string $operation): array
+{
+    $request = constant($resource::class . "::{$operation}_REQUEST");
+
+    return (new $request($resource))->body()->all();
+}
+
+function fullNote(): Note
+{
+    return new Note(10, 1, '2026-01-01 08:00:00', 'Review', 'Info', 2, 3, 4, 5);
+}
+
+function fullTask(): Task
+{
+    return new Task(11, 1, '2026-01-01 08:00:00', 'Review', 9, 'Info', 2, 3, 4, 5, 6, 7, 8, true, 1, 2, 3);
+}
+
+function fullFile(): File
+{
+    return File::from(['id' => 12, 'name' => 'Scan', 'is_archived' => false, 'source_type' => 'web', 'user_id' => 1, 'extension' => 'pdf']);
+}
+
+it('sends every writable field of a fully built resource', function (string $operation, Closure $resource, array $body) {
+    expect(requestBody($resource(), $operation))->toEqual($body);
+})->with(['CREATE', 'UPDATE'])->with([
+    'note' => [fullNote(...), [
+        'user_id' => 1, 'event_start' => '2026-01-01 08:00:00', 'subject' => 'Review', 'info' => 'Info',
+        'contact_id' => 2, 'pr_project_id' => 3, 'entry_id' => 4, 'module_id' => 5,
+    ]],
+    'note with nulls' => [fn () => new Note(id: 10, subject: 'Review'), [
+        'user_id' => null, 'event_start' => null, 'subject' => 'Review', 'info' => null,
+        'contact_id' => null, 'pr_project_id' => null, 'entry_id' => null, 'module_id' => null,
+    ]],
+    'task' => [fullTask(...), [
+        'user_id' => 1, 'finish_date' => '2026-01-01 08:00:00', 'subject' => 'Review', 'info' => 'Info', 'contact_id' => 2,
+        'sub_contact_id' => 3, 'pr_project_id' => 4, 'entry_id' => 5, 'module_id' => 6, 'todo_status_id' => 7, 'todo_priority_id' => 8,
+        'have_remember' => true, 'remember_type_id' => 1, 'remember_time_id' => 2, 'communication_kind_id' => 3,
+    ]],
+    'task with nulls' => [fn () => new Task(id: 11, subject: 'Review'), ['subject' => 'Review']],
+]);
+
+it('sends every updatable field of a fully built resource', function (Closure $resource, array $body) {
+    expect(requestBody($resource(), 'UPDATE'))->toEqual($body);
+})->with([
+    'file' => [fullFile(...), ['name' => 'Scan', 'is_archived' => false, 'source_type' => 'web']],
+]);
+
+it('sends only the selected fields', function (Closure $resource, array $body) {
+    expect(requestBody($resource(), 'UPDATE'))->toEqual($body);
+})->with([
+    'note only' => [fn () => fullNote()->only('subject', 'project_id'), ['subject' => 'Review', 'pr_project_id' => 3]],
+    'note except' => [fn () => fullNote()->except('info', 'contact_id', 'project_id', 'entry_id', 'module_id'), [
+        'user_id' => 1, 'event_start' => '2026-01-01 08:00:00', 'subject' => 'Review',
+    ]],
+    'task only' => [fn () => fullTask()->only('subject', 'project_id'), ['subject' => 'Review', 'pr_project_id' => 4]],
+    'task reminder' => [fn () => fullTask()->only('has_reminder', 'remember_type_id', 'remember_time_id'), [
+        'have_remember' => true, 'remember_type_id' => 1, 'remember_time_id' => 2,
+    ]],
+    'file only' => [fn () => fullFile()->only('name'), ['name' => 'Scan']],
+]);
+
+it('sends only the fields set on a resource from useClient', function (string $class, array $set, string $operation, array $body) {
+    $resource = $class::useClient(new BexioClient('mock-token'));
+    foreach ($set as $property => $value) {
+        $resource->{$property} = $value;
+    }
+
+    expect(requestBody($resource, $operation))->toEqual($body);
+})->with([
+    'note create' => [Note::class, ['subject' => 'New'], 'CREATE', ['subject' => 'New']],
+    'note update' => [Note::class, ['id' => 10, 'subject' => 'New'], 'UPDATE', ['subject' => 'New']],
+    'task create' => [Task::class, ['subject' => 'New'], 'CREATE', ['subject' => 'New']],
+    'task update' => [Task::class, ['id' => 11, 'subject' => 'New'], 'UPDATE', ['subject' => 'New']],
+    'project create' => [Project::class, ['name' => 'New'], 'CREATE', ['name' => 'New']],
+    'project update' => [Project::class, ['id' => 13, 'name' => 'New'], 'UPDATE', ['name' => 'New']],
+    'payment create' => [Payment::class, ['message' => 'New'], 'CREATE', ['message' => 'New']],
+    'payment update' => [Payment::class, ['uuid' => 'uuid', 'message' => 'New'], 'UPDATE', ['message' => 'New']],
+    'payment allowance without a type' => [Payment::class, ['allowance' => 'no_fee'], 'CREATE', ['allowance' => 'no_fee']],
+    'purchase order create' => [PurchaseOrder::class, ['title' => 'New'], 'CREATE', ['title' => 'New']],
+    'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New'], 'UPDATE', ['title' => 'New']],
+]);
+
+it('sends the full outgoing payment on update, even with a selection', function (Closure $select) {
+    $payment = new OutgoingPayment(
+        id: 'payment-id', bill_id: 'bill-id', payment_type: 'IBAN', execution_date: '2026-01-05', amount: 1.25,
+        fee_type: 'NO_FEE', is_salary_payment: false, reference_no: 'R1', message: 'Thanks', receiver_iban: 'CH00', receiver_name: 'API',
+        receiver_street: 'Street', receiver_house_no: '1', receiver_city: 'Bern', receiver_postcode: '3000', receiver_country_code: 'CH',
+    );
+
+    // The contract requires more than the changed field. Which fields Bexio needs is open: #141.
+    expect(requestBody($select($payment), 'UPDATE'))->toBe([
+        'payment_id' => 'payment-id', 'execution_date' => '2026-01-05', 'amount' => 1.25, 'fee_type' => 'NO_FEE',
+        'is_salary_payment' => false, 'reference_no' => 'R1', 'message' => 'Thanks', 'receiver_iban' => 'CH00', 'receiver_name' => 'API',
+        'receiver_street' => 'Street', 'receiver_house_no' => '1', 'receiver_city' => 'Bern', 'receiver_postcode' => '3000',
+        'receiver_country_code' => 'CH',
+    ]);
+})->with([
+    'no selection' => [fn (OutgoingPayment $payment) => $payment],
+    'only' => [fn (OutgoingPayment $payment) => $payment->only('amount')],
+    'except' => [fn (OutgoingPayment $payment) => $payment->except('execution_date')],
+]);

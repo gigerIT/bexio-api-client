@@ -6,11 +6,13 @@ namespace Bexio\Resources;
 
 use Bexio\BexioClient;
 use Bexio\Support\QueryBuilder;
+use Illuminate\Support\Arr;
 use LogicException;
 use ReflectionClass;
 use RuntimeException;
 use Saloon\Http\Request;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Support\DataConfig;
 use Throwable;
 
 class Resource extends Data
@@ -25,6 +27,23 @@ class Resource extends Data
     const OFFICE_BASE_URL = 'https://office.bexio.com';
 
     private BexioClient $client;
+
+    /**
+     * Validation knows a property with MapInputName only under the mapped name and drops the property name.
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        foreach (app(DataConfig::class)->getDataClass(static::class)->properties as $property) {
+            if ($property->inputMappedName !== null
+                && isset($properties[$property->name])
+                && Arr::get($properties, $property->inputMappedName) === null
+            ) {
+                $properties[$property->inputMappedName] = $properties[$property->name];
+            }
+        }
+
+        return $properties;
+    }
 
     /**
      * Instantiates a new instance of the resource with the provided BexioClient attached.

@@ -89,6 +89,6 @@ class PurchaseOrder extends Resource
             'kb_item_status_id',
             'viewed_by_client_at',
             'total_rounding_difference',
-        )->exceptWhen('positions', $this->positions === null);
+        )->exceptWhen('positions', ! isset($this->positions));
     }
 }

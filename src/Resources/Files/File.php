@@ -48,7 +48,20 @@ class File extends Resource
 
     public function toApi(): File
     {
-        return $this->only('name', 'is_archived', 'source_type');
+        // Another only() would add to the caller's selection instead of narrowing it.
+        return $this->except(
+            'id',
+            'uuid',
+            'size_in_bytes',
+            'extension',
+            'mime_type',
+            'uploader_email',
+            'user_id',
+            'source_id',
+            'is_referenced',
+            'created_at',
+            'path',
+        );
     }
 
     public function download(?int $id = null): string

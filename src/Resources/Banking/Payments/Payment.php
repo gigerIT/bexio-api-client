@@ -82,11 +82,11 @@ class Payment extends Resource
             'status',
             'created_at',
             'due_date',
-        )->exceptWhen('purchase_reference', $this->purchase_reference === null)
-            ->exceptWhen('qr_reference_number', $this->qr_reference_number === null)
-            ->exceptWhen('additional_information', $this->additional_information === null)
-            ->exceptWhen('is_editing_restricted', $this->is_editing_restricted === null)
-            ->exceptWhen('allowance', $this->allowance === null || $this->type === 'qr');
+        )->exceptWhen('purchase_reference', ! isset($this->purchase_reference))
+            ->exceptWhen('qr_reference_number', ! isset($this->qr_reference_number))
+            ->exceptWhen('additional_information', ! isset($this->additional_information))
+            ->exceptWhen('is_editing_restricted', ! isset($this->is_editing_restricted))
+            ->exceptWhen('allowance', ! isset($this->allowance) || (isset($this->type) && $this->type === 'qr'));
     }
 
     public function toUpdateApi(): Payment
@@ -104,9 +104,9 @@ class Payment extends Resource
             'message',
             'additional_information',
             'qr_reference_number',
-        )->exceptWhen('qr_reference_number', $this->qr_reference_number === null)
-            ->exceptWhen('additional_information', $this->additional_information === null)
-            ->exceptWhen('is_editing_restricted', $this->is_editing_restricted === null)
-            ->exceptWhen('allowance', $this->allowance === null || $this->type === 'qr');
+        )->exceptWhen('qr_reference_number', ! isset($this->qr_reference_number))
+            ->exceptWhen('additional_information', ! isset($this->additional_information))
+            ->exceptWhen('is_editing_restricted', ! isset($this->is_editing_restricted))
+            ->exceptWhen('allowance', ! isset($this->allowance) || (isset($this->type) && $this->type === 'qr'));
     }
 }

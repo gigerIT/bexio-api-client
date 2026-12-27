@@ -33,7 +33,9 @@ class Milestone extends Resource
     ) {
     }
 
-    /** Reads the parent under Bexio's name as well; MapInputName would drop the property name on validated input. */
+    /**
+     * Not MapInputName: models and validate() would then read only Bexio's name, and they read the property name so far.
+     */
     public static function prepareForPipeline(array $properties): array
     {
         if (isset($properties['parent_milestone_id'])) {

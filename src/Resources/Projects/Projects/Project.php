@@ -53,7 +53,7 @@ class Project extends Resource
         $payload = $this->except('id', 'uuid', 'nr')->toArray();
 
         // Automatic-numbering accounts reject document_nr even when it is null.
-        if ($this->document_nr === null) {
+        if (! isset($payload['document_nr'])) {
             unset($payload['document_nr']);
         }
 
