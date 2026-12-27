@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.14.6](https://github.com/gigerIT/bexio-api-client/compare/v4.14.5...v4.14.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* **milestones:** restore validated input, partial and unset fields ([#139](https://github.com/gigerIT/bexio-api-client/issues/139)) ([eba5cfa](https://github.com/gigerIT/bexio-api-client/commit/eba5cfa2e6bd30752c09a6770ff3f88a4a716d92))
+
 ## [4.14.5](https://github.com/gigerIT/bexio-api-client/compare/v4.14.4...v4.14.5) (2026-12-27)
 
 
