@@ -6,6 +6,7 @@ The legacy v3 IBAN/QR classes remain available for existing integrations.
 Create with a bank account UUID in `account_id`, a `PaymentRecipient`, an amount,
 ISO currency, execution date, `is_salary`, and `type` (`iban` or `qr`). The client
 serializes amounts as JSON numbers even when a fetched amount is a string.
+Bexio documents `is_salary: true` as valid for IBAN payments only.
 `refresh()`, `save()` and `delete()` use the payment UUID when available.
 
 Updates include the payment `type`: the live API requires it although the

@@ -124,7 +124,7 @@ Before you read or change anything in `src/Resources/Sales/` or its tests, read 
 - Task create/update payloads map `has_reminder` to API field `have_remember`.
 - Live task update rejects `have_remember` unless both `remember_type_id` and `remember_time_id` are submitted. Omit `have_remember` on update when reminder type/time are absent.
 - Live task responses use string booleans (`"false"` / `"true"`) in `has_reminder`, while the docs describe boolean `have_remember`. Normalize both inputs before DTO boolean casting; a plain cast turns `"false"` into `true`.
-- Country write endpoints require a valid `iso3166_alpha2`; update tests should preserve/send it even if the create response does not hydrate it.
+- Country write endpoints require a valid `iso3166_alpha2`; update tests should preserve/send it even if the create response does not hydrate it. The docs name the response field `iso_3166_alpha2`, which `Country` maps to the same property; no live response has confirmed that name yet.
 
 ### Accounting search support
 
@@ -168,7 +168,7 @@ Before you read or change anything in `src/Resources/Sales/` or its tests, read 
 
 - Codebase uses `/2.0/...`, `/3.0/...`, `/4.0/...` by resource.
 - Do not assume one version package-wide; check neighboring request classes.
-- Milestone updates use `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}`. The official docs still list POST, which returns 404 for an existing milestone; disposable create/update/show/delete verified PATCH.
+- Milestone updates use `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}`. The former POST route returns 404. Writes and reads use `pr_parent_milestone_id`; the official docs renamed it to `parent_milestone_id`, so verify the live name before changing it.
 
 ## Authentication and Config
 

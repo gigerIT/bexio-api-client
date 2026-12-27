@@ -9,6 +9,7 @@ use Bexio\Resources\Other\Countries\Requests\GetCountriesRequest;
 use Bexio\Resources\Other\Countries\Requests\GetCountryRequest;
 use Bexio\Resources\Other\Countries\Requests\UpdateCountryRequest;
 use Bexio\Resources\Resource;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method CountryQueryBuilder query()
@@ -26,6 +27,8 @@ class Country extends Resource
         public ?int $id = null,
         public ?string $name = null,
         public ?string $name_short = null,
+        // Responses name the field iso_3166_alpha2, writes iso3166_alpha2.
+        #[MapInputName('iso_3166_alpha2')]
         public ?string $iso3166_alpha2 = null,
     ) {
     }

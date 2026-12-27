@@ -174,6 +174,17 @@ class SyncTests(unittest.TestCase):
         state, _ = self.collect(unchanged=True)
         self.assertTrue(state["pending"])
 
+    def test_upstream_change_is_not_reported_as_implementation_drift(self):
+        state, _ = self.collect()
+        self.resolve(state)
+        (self.root / "client.php").write_text("<?php // changed\n")
+        self.spec["paths"]["/2.0/things"]["get"]["summary"] = "Updated summary"
+        self.spec["paths"].pop("/2.0/other")
+        state, _ = self.collect()
+        self.assertEqual(state["pending"]["GET /2.0/things"]["reason"], "changed")
+        self.assertEqual(state["pending"]["GET /2.0/other"]["reason"], "removed")
+        self.assertIn("implementation-drift", {item["reason"] for item in state["pending"].values()})
+
     def test_reconciliation_and_pending_work_survive_repeated_304(self):
         state, _ = self.collect()
         self.resolve(state)

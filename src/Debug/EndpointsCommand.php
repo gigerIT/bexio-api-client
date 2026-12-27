@@ -44,7 +44,6 @@ php artisan bexio:endpoints /2.0/kb_invoice/search --describe --method=POST';
                 $row['definitions'] = $this->definitions($operation, $spec);
             }
             $note = match ($path) {
-                '/3.0/projects/{project_id}/milestones/{milestone_id}' => 'Live updates require PATCH despite documented POST.',
                 '/2.0/kb_invoice/search' => 'Use is_valid_from instead of invoice_date.',
                 '/2.0/kb_offer/search' => 'Use is_valid_until for quote validity.',
                 '/2.0/article', '/2.0/article/{article_id}' => 'Omit article_type_id from writes.',

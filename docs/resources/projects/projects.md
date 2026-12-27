@@ -17,8 +17,6 @@ Source: [create project](https://docs.bexio.com/#operation/v2CreateProject).
 ## Milestone updates
 
 `Milestone::update()` sends `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}`.
-The official [edit milestone operation](https://docs.bexio.com/#operation/EditMilestone)
-still lists POST. On 2026-10-02, POST returned 404 for a retrievable disposable
-milestone while PATCH returned 200; create/update/show/delete then passed.
+See the official [edit milestone operation](https://docs.bexio.com/#operation/EditMilestone).
 Keep project context on the DTO by creating it with `project_id` or using
 `Milestone::useClient($client)->forProject($projectId)` for lookups.

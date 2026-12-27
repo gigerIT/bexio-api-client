@@ -820,7 +820,7 @@ Rate Limiting
 
 The bexio API enforces a rate limit that limits the number of requests a company can make per minute.
 
-If this limit is reached, the API will return a 429 status code to the client.
+If this limit is reached, the API will return a 429 status code to the client. Repeating requests to the API endpoints while being returned a 429 HTTP status code will result in an automatic temporary ban which cannot be manually removed.
 
 ### HTTP Headers
 
@@ -6305,6 +6305,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | quote_id required | integer  Example: 1 the id of the quote |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -6735,7 +6740,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -6949,7 +6954,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8327,7 +8332,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8529,7 +8534,7 @@ application/json
 
 *   "type": "KbPositionArticle",
 
-*   "amount": 5
+*   "amount": 5.5
 
 }
 
@@ -8699,6 +8704,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | order_id required | integer  Example: 1 the id of the order |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -10552,6 +10562,11 @@ _bearerAuth_
 | Name | Details |
 | --- | --- |
 | invoice_id required | integer  Example: 1 the id of the invoice |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -12174,6 +12189,11 @@ _bearerAuth_
 | --- | --- |
 | invoice_id required | integer  Example: 1 the id of the invoice |
 | reminder_id required | integer  Example: 1 the id of the reminder |
+
+##### query Parameters
+
+| Name | Details |
+| --- | --- |
 | logopaper | integer  Enum: 0 1 Example: 1 Whether the PDF should be generated using the letterhead, or not. |
 
 ##### header Parameters
@@ -29155,7 +29175,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 
@@ -29229,7 +29249,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29254,7 +29274,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29324,7 +29344,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29368,7 +29388,7 @@ OK
 
 Validation error
 
-post/3.0/projects/{project\_id}/milestones/{milestone\_id}
+patch/3.0/projects/{project\_id}/milestones/{milestone\_id}
 
 Live Server
 
@@ -29395,7 +29415,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -29420,7 +29440,7 @@ application/json
 
 *   "comment": "Finish project documentation.",
 
-*   "pr_parent_milestone_id": 3
+*   "parent_milestone_id": 3
 
 }
 ```
@@ -33365,7 +33385,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 
@@ -33455,7 +33475,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
@@ -33545,7 +33565,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 
@@ -33614,7 +33634,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
@@ -33706,7 +33726,7 @@ application/json
 
 *   "name_short": "KI",
 
-*   "iso3166_alpha2": "KI"
+*   "iso_3166_alpha2": "KI"
 
 }
 ```
