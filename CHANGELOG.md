@@ -1,5 +1,49 @@
 # Changelog
 
+## [4.14.3](https://github.com/gigerIT/bexio-api-client/compare/v4.14.2...v4.14.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep the project link when copying an invoice without a payload ([733bce3](https://github.com/gigerIT/bexio-api-client/commit/733bce33b73172a63b118c188ea1b5fcf14a2ca6)), closes [#116](https://github.com/gigerIT/bexio-api-client/issues/116)
+* read the country code and sync with the current Bexio API docs ([00eb4fe](https://github.com/gigerIT/bexio-api-client/commit/00eb4fe0a0c3ab8e23a243626235ec1a1b09540a))
+* read the country code from the documented response field ([c840a55](https://github.com/gigerIT/bexio-api-client/commit/c840a552688ec3872850ecea43f2b16458c26db7))
+
+
+### Documentation
+
+* **agents:** move sales rules next to the code and correct the test guidance ([ed69560](https://github.com/gigerIT/bexio-api-client/commit/ed69560f7433329b1a277dddddf09a023d986f88))
+* **agents:** warn about the env copy testbench leaves behind ([ecfc159](https://github.com/gigerIT/bexio-api-client/commit/ecfc1591258b690020ac6823517e7d85ce960380))
+* correct the PDF and conversion parameters in the bundled reference ([a5a63e7](https://github.com/gigerIT/bexio-api-client/commit/a5a63e78b757dbc2082e5001e9e0e6521c59fb02))
+* correct the Pest version in the agent guidelines ([5859a76](https://github.com/gigerIT/bexio-api-client/commit/5859a766b80bd94fa1ec3ea07c50dcd627d8489e))
+* explain which placeholders Bexio replaces in sent emails ([e0492af](https://github.com/gigerIT/bexio-api-client/commit/e0492afc0e80214dd92365788c2d32b5a4076d48)), closes [#120](https://github.com/gigerIT/bexio-api-client/issues/120)
+* keep API-free tests in the offline suite ([4543852](https://github.com/gigerIT/bexio-api-client/commit/454385277f3cbec9ed34eed0b7c8180e78ee3518))
+* sync with the Bexio API documentation of 2026-12-03 ([31fe47b](https://github.com/gigerIT/bexio-api-client/commit/31fe47bc8d018feb7edf2cf85fb671bc6926c0f0))
+
+
+### Code Refactoring
+
+* make resource show requests type-checkable in the debug CLI ([20b5154](https://github.com/gigerIT/bexio-api-client/commit/20b51546f23b881e6d85be47ae58e9b95b0fafab))
+
+
+### Tests
+
+* check optional bank account fields on any account that has them ([676c8cf](https://github.com/gigerIT/bexio-api-client/commit/676c8cf21fc5b51129225755f0c8a1978700577f))
+* check optional bank account fields on any account that has them ([75544d7](https://github.com/gigerIT/bexio-api-client/commit/75544d74b56df51fa97ff59cf494020605b595bf))
+* make live payment tests independent of the date and account data ([6704aec](https://github.com/gigerIT/bexio-api-client/commit/6704aec76fd2c4e35a7b4a7776b85ecb012feeac))
+* make live payment tests independent of the date and account data ([afe36c6](https://github.com/gigerIT/bexio-api-client/commit/afe36c6f8dcf6c53725650abde76b26dc3d06285))
+
+
+### Continuous Integration
+
+* add a composer script for the offline suite ([8d47d83](https://github.com/gigerIT/bexio-api-client/commit/8d47d837b2ef5afa6b9a98ee2e28080a08619537))
+
+
+### Miscellaneous Chores
+
+* share project skills with Claude Code ([bdbb2a6](https://github.com/gigerIT/bexio-api-client/commit/bdbb2a67369f93e3c2bf2d3f801e4f75ae2a4cb5))
+* **sync:** report upstream changes that coincide with implementation drift ([21298ad](https://github.com/gigerIT/bexio-api-client/commit/21298ad44321d6e51c041599df0acd72428d2760))
+
 ## [4.14.2](https://github.com/gigerIT/bexio-api-client/compare/v4.14.1...v4.14.2) (2026-12-22)
 
 
