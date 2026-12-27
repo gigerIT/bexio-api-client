@@ -10,7 +10,6 @@ use Bexio\Resources\Projects\Milestones\Requests\GetMilestonesRequest;
 use Bexio\Resources\Projects\Milestones\Requests\UpdateMilestoneRequest;
 use Bexio\Resources\Resource;
 use LogicException;
-use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method MilestoneQueryBuilder query()
@@ -30,21 +29,31 @@ class Milestone extends Resource
         public ?int $id = null,
         public ?string $end_date = null,
         public ?string $comment = null,
-        // Bexio's name is parent_milestone_id; the former name is still read.
-        #[MapInputName('parent_milestone_id')]
         public ?int $pr_parent_milestone_id = null,
     ) {
     }
 
+    /** Reads the parent under Bexio's name as well; MapInputName would drop the property name on validated input. */
+    public static function prepareForPipeline(array $properties): array
+    {
+        if (isset($properties['parent_milestone_id'])) {
+            $properties['pr_parent_milestone_id'] ??= $properties['parent_milestone_id'];
+        }
+
+        return $properties;
+    }
+
     public function toApi(): array
     {
-        return [
-            'name' => $this->name,
-            'end_date' => $this->end_date,
-            'comment' => $this->comment,
-            // Bexio silently ignores the former name pr_parent_milestone_id.
-            'parent_milestone_id' => $this->pr_parent_milestone_id,
-        ];
+        $payload = $this->except('id', 'project_id')->toArray();
+
+        // Bexio silently ignores the former name pr_parent_milestone_id.
+        if (array_key_exists('pr_parent_milestone_id', $payload)) {
+            $payload['parent_milestone_id'] = $payload['pr_parent_milestone_id'];
+            unset($payload['pr_parent_milestone_id']);
+        }
+
+        return $payload;
     }
 
     public function forProject(int $projectId): static
