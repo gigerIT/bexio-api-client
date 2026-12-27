@@ -68,23 +68,19 @@ class Task extends Resource
 
     public function toApi(): array
     {
-        return array_filter([
-            'user_id' => $this->user_id,
-            'finish_date' => $this->finish_date,
-            'subject' => $this->subject,
-            'info' => $this->info,
-            'contact_id' => $this->contact_id,
-            'sub_contact_id' => $this->sub_contact_id,
-            'pr_project_id' => $this->project_id,
-            'entry_id' => $this->entry_id,
-            'module_id' => $this->module_id,
-            'todo_status_id' => $this->todo_status_id,
-            'todo_priority_id' => $this->todo_priority_id,
-            'have_remember' => $this->has_reminder,
-            'remember_type_id' => $this->remember_type_id,
-            'remember_time_id' => $this->remember_time_id,
-            'communication_kind_id' => $this->communication_kind_id,
-        ], static fn (mixed $value): bool => $value !== null);
+        $payload = [];
+
+        foreach ($this->except('id', 'place')->toArray() as $field => $value) {
+            if ($value !== null) {
+                $payload[match ($field) {
+                    'project_id' => 'pr_project_id',
+                    'has_reminder' => 'have_remember',
+                    default => $field,
+                }] = $value;
+            }
+        }
+
+        return $payload;
     }
 
     public static function priorities(BexioClient $client): array

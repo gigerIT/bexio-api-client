@@ -75,6 +75,7 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Response-only fields usually normal public properties outside constructor.
 - Create/update requests usually call `$resource->except(...)->toArray()` to strip response-only fields before JSON.
 - To send a field under another name, rename its key in that array, as `Milestone::toApi()` does. A body built property by property ignores `only()`/`except()` and throws on the unset properties of a `useClient()` instance.
+- Limit the writable fields with `except()`: a second `only()` adds to the caller's `only()` instead of narrowing it. Test single properties with `isset()`, because they can be unset.
 - To read a field under a second name, add it to the resource's `INPUT_NAMES`; an own `prepareForPipeline()` must call the parent's. `MapInputName` makes `validateAndCreate()` drop the property name.
 - Preserve split. Do not put response-only API fields in constructor-promoted properties unless valid create/update payload fields.
 

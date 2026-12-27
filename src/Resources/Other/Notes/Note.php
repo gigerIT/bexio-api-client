@@ -40,15 +40,12 @@ class Note extends Resource
 
     public function toApi(): array
     {
-        return [
-            'user_id' => $this->user_id,
-            'event_start' => $this->event_start,
-            'subject' => $this->subject,
-            'info' => $this->info,
-            'contact_id' => $this->contact_id,
-            'pr_project_id' => $this->project_id,
-            'entry_id' => $this->entry_id,
-            'module_id' => $this->module_id,
-        ];
+        $payload = [];
+
+        foreach ($this->except('id')->toArray() as $field => $value) {
+            $payload[$field === 'project_id' ? 'pr_project_id' : $field] = $value;
+        }
+
+        return $payload;
     }
 }
