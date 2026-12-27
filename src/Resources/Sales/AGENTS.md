@@ -14,7 +14,7 @@ Rules for invoices, orders, quotes, deliveries and their item positions. They ad
 - `src/Resources/Sales/Invoices/Invoice.php` has custom API payload helpers:
   - `createFromApiPayload()` backfills `invoice_date` from `is_valid_from` when needed.
   - `collectFromApiPayload()` maps arrays through same normalization.
-  - `toApi()`/`toUpdateApi()` are deprecated wrappers around `toWritePayload()`. Invoice, order, and quote creates all reject `document_nr` while automatic numbering is on, and all three reject a null `mwst_is_net` on create and update, so it is written only when set.
+  - `toApi()`/`toUpdateApi()` are deprecated: they return the DTO reduced to the same writable properties, but leave inline positions unfiltered. Use `toWritePayload()`. Invoice, order, and quote creates all reject `document_nr` while automatic numbering is on, and all three reject a null `mwst_is_net` on create and update, so it is written only when set.
 - Keep helpers synced with invoice response payloads and `tests/Unit/Resources/Sales/Invoices/InvoiceDataTest.php`.
 
 ## Project link and manual addresses on sales documents

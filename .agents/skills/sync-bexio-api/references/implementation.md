@@ -1,7 +1,8 @@
 # Apply an upstream contract change
 
-Read the current repository `AGENTS.md` for live API exceptions and architecture.
-It owns those details; this checklist connects an upstream diff to client work.
+Read the current repository `AGENTS.md` and the nested files it points to for live
+API exceptions and architecture. They own those details; this checklist connects
+an upstream diff to client work.
 
 ## Map the whole impact
 
@@ -64,7 +65,7 @@ below applies.
 
 ### Accepted account limits
 
-Under the explicit trial policy in `AGENTS.md`, use
+Under the explicit trial policy in `tests/AGENTS.md`, use
 `BEXIO_TEST_ACCOUNT_PLAN=trial` and the existing `testFullAccountClient()` gates
 in `tests/Pest.php` for only the documented flows. Keep their full-account live
 tests runnable and pass exact request/response contract tests. An item covered
