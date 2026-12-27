@@ -22,9 +22,26 @@ class Resource extends Data
     const DELETE_REQUEST = Request::class;
     const QUERY_BUILDER = QueryBuilder::class;
 
+    /** Bexio field name => property name, for properties named differently. Input may use either name. */
+    const INPUT_NAMES = [];
+
     const OFFICE_BASE_URL = 'https://office.bexio.com';
 
     private BexioClient $client;
+
+    /**
+     * Unlike MapInputName, this runs before validation, which would drop the property name.
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        foreach (static::INPUT_NAMES as $name => $property) {
+            if (array_key_exists($name, $properties)) {
+                $properties[$property] = $properties[$name];
+            }
+        }
+
+        return $properties;
+    }
 
     /**
      * Instantiates a new instance of the resource with the provided BexioClient attached.

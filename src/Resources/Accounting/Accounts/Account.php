@@ -6,7 +6,6 @@ namespace Bexio\Resources\Accounting\Accounts;
 
 use Bexio\Resources\Accounting\Accounts\Requests\GetAccountsRequest;
 use Bexio\Resources\Resource;
-use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method AccountQueryBuilder query()
@@ -26,12 +25,14 @@ class Account extends Resource
 {
     const INDEX_REQUEST = GetAccountsRequest::class;
     const QUERY_BUILDER = AccountQueryBuilder::class;
+    const INPUT_NAMES = [
+        'fibu_account_group_id' => 'account_group_id',
+    ];
 
     public int $id;
     public ?string $uuid = null;
     public string $account_no;
     public string $name;
-    #[MapInputName('fibu_account_group_id')]
     public int $account_group_id;
     public int $account_type;
     public ?int $tax_id;

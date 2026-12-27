@@ -22,6 +22,9 @@ class Milestone extends Resource
     public const UPDATE_REQUEST = UpdateMilestoneRequest::class;
     public const DELETE_REQUEST = DeleteMilestoneRequest::class;
     public const QUERY_BUILDER = MilestoneQueryBuilder::class;
+    public const INPUT_NAMES = [
+        'parent_milestone_id' => 'pr_parent_milestone_id',
+    ];
 
     public function __construct(
         public ?int $project_id = null,
@@ -31,16 +34,6 @@ class Milestone extends Resource
         public ?string $comment = null,
         public ?int $pr_parent_milestone_id = null,
     ) {
-    }
-
-    /** Reads the parent under Bexio's name as well; MapInputName would drop the property name on validated input. */
-    public static function prepareForPipeline(array $properties): array
-    {
-        if (isset($properties['parent_milestone_id'])) {
-            $properties['pr_parent_milestone_id'] ??= $properties['parent_milestone_id'];
-        }
-
-        return $properties;
     }
 
     public function toApi(): array
