@@ -10,6 +10,7 @@ use Bexio\Resources\Projects\Milestones\Requests\GetMilestonesRequest;
 use Bexio\Resources\Projects\Milestones\Requests\UpdateMilestoneRequest;
 use Bexio\Resources\Resource;
 use LogicException;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * @method MilestoneQueryBuilder query()
@@ -29,6 +30,8 @@ class Milestone extends Resource
         public ?int $id = null,
         public ?string $end_date = null,
         public ?string $comment = null,
+        // Bexio documents parent_milestone_id since 2026-12; the former name is read as well.
+        #[MapInputName('parent_milestone_id')]
         public ?int $pr_parent_milestone_id = null,
     ) {
     }

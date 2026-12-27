@@ -142,7 +142,7 @@ Before you read or change anything in one of these folders or its tests, read it
 
 - Codebase uses `/2.0/...`, `/3.0/...`, `/4.0/...` by resource.
 - Do not assume one version package-wide; check neighboring request classes.
-- Milestone updates use `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}`. The former POST route returns 404. Writes and reads use `pr_parent_milestone_id`; the official docs renamed it to `parent_milestone_id`, so verify the live name before changing it.
+- Milestone updates use `PATCH /3.0/projects/{project_id}/milestones/{milestone_id}`. The former POST route returns 404. The official docs renamed `pr_parent_milestone_id` to `parent_milestone_id`: responses are read under both names, writes still send the former one. Change the write name only when the live parent test in `tests/Resources/Projects/Milestones/MilestoneRequestsTest.php` proves it.
 
 ## Authentication and Config
 
