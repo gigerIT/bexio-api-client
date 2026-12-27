@@ -294,7 +294,7 @@ def check(directory, root, force=False, reconcile=False, accept_large_removal=Fa
             reason = "removed" if target is None else "changed" if resolved else "added" if old else "baseline"
             if previous and previous["fingerprint"] == target:
                 reason = previous["reason"]
-            if drift:
+            if drift and resolved["fingerprint"] == target:
                 reason = "implementation-drift"
             elif reconcile:
                 reason = "full-reconciliation"
