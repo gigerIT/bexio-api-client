@@ -60,6 +60,7 @@ it('round trips an outgoing payment for its own bill', function (string $type) {
             receiver_country_code: $type === 'MANUAL' ? null : 'CH',
             fee_type: $type === 'IBAN' ? 'NO_FEE' : null,
             reference_no: $type === 'QR' ? 'RF7812345' : null,
+            message: $type === 'IBAN' ? 'API sync message' : null,
             sender_iban: $type === 'MANUAL' ? null : $bank->iban_nr,
             // Bexio rejects an empty sender address, and a bank account can lack the owner data.
             sender_name: $type === 'MANUAL' ? null : ($bank->owner ?: 'API sync test'),
@@ -79,6 +80,14 @@ it('round trips an outgoing payment for its own bill', function (string $type) {
             $payment->amount = 0.75;
             $payment->is_salary_payment = false;
             expect($payment->update()->amount)->toBe(0.75);
+
+            $payment->amount = 0.5;
+            $payment->only('amount')->update();
+            $kept = $payment->refresh();
+            expect($kept->amount)->toBe(0.5)
+                ->and($kept->receiver_house_no)->toBe('1')
+                ->and($kept->message)->toBe($type === 'IBAN' ? 'API sync message' : null)
+                ->and($kept->reference_no)->toBe($type === 'QR' ? 'RF7812345' : null);
         }
     } finally {
         if ($payment !== null) {

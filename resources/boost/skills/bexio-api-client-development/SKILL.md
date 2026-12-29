@@ -338,6 +338,7 @@ Prefer:
 - V4 banking payments use UUIDs for instance operations, JSON numbers for amounts, and `type` on update. QR writes omit `allowance`; reference and additional-information fields remain writable.
 - Bill payloads preserve line/discount IDs on update and omit them, calculated line taxes, and create-incompatible metadata on create. Use request classes or `toApiPayload()`.
 - Outgoing purchase-payment lists require `query()->forBill($billId)`. Only IBAN/QR payments can be updated remotely.
+- Bexio replaces v4 banking and outgoing purchase payments on update, so `only()` and `except()` do not limit the body. Call `find()`, change the instance, then `update()`; an instance with unset optional fields blanks them.
 - Payroll absence DTOs retain employee route context. Successful employee/absence HTTP 204 updates return the submitted DTO.
 
 ## Testing guidance

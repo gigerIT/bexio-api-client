@@ -2,6 +2,8 @@
 
 use Bexio\BexioClient;
 use Bexio\Resources\Banking\Payments\Payment;
+use Bexio\Resources\Banking\Payments\PaymentRecipient;
+use Bexio\Resources\Banking\Payments\PaymentRecipientAddress;
 use Bexio\Resources\Files\File;
 use Bexio\Resources\Other\Notes\Note;
 use Bexio\Resources\Other\Tasks\Task;
@@ -87,10 +89,76 @@ it('sends only the fields set on a resource from useClient', function (string $c
     'project update' => [Project::class, ['id' => 13, 'name' => 'New'], 'UPDATE', ['name' => 'New']],
     'payment create' => [Payment::class, ['message' => 'New'], 'CREATE', ['message' => 'New']],
     'payment update' => [Payment::class, ['uuid' => 'uuid', 'message' => 'New'], 'UPDATE', ['message' => 'New']],
+    'outgoing payment update' => [OutgoingPayment::class, ['id' => 'id', 'amount' => 1.25], 'UPDATE', ['payment_id' => 'id', 'amount' => 1.25]],
     'payment allowance without a type' => [Payment::class, ['allowance' => 'no_fee'], 'CREATE', ['allowance' => 'no_fee']],
     'purchase order create' => [PurchaseOrder::class, ['title' => 'New'], 'CREATE', ['title' => 'New']],
     'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New'], 'UPDATE', ['title' => 'New']],
 ]);
+
+// Bexio replaces the payment on update: a left-out optional field is blanked, a left-out required field is rejected.
+it('sends the full banking payment on update, even with a selection', function (string $type, array $typeFields, Closure $select) {
+    $recipient = ['name' => 'API', 'iban' => 'CH00', 'address' => [
+        'street_name' => 'Street', 'house_number' => '1', 'zip' => '3000', 'city' => 'Bern', 'country_code' => 'CH',
+    ]];
+    $payment = Payment::from([
+        'id' => 15, 'uuid' => 'uuid', 'recipient' => $recipient, 'amount' => '1.250000', 'currency' => 'CHF',
+        'execution_date' => '2026-01-05', 'is_salary' => false, 'type' => $type, 'is_editing_restricted' => true,
+        'status' => 'open', ...$typeFields,
+    ]);
+
+    expect(requestBody($select($payment), 'UPDATE'))->toEqual([
+        'recipient' => $recipient, 'amount' => 1.25, 'currency' => 'CHF', 'execution_date' => '2026-01-05',
+        'is_salary' => false, 'type' => $type, 'is_editing_restricted' => true, 'message' => null, ...$typeFields,
+    ]);
+})->with([
+    'IBAN' => ['iban', ['allowance' => 'no_fee', 'message' => 'Thanks']],
+    'QR' => ['qr', ['qr_reference_number' => 'R1', 'additional_information' => 'Info']],
+])->with([
+    'no selection' => [fn (Payment $payment) => $payment],
+    'only' => [fn (Payment $payment) => $payment->only('message')],
+    'only a nested field' => [fn (Payment $payment) => $payment->only('recipient.name')],
+    'except optional fields' => [fn (Payment $payment) => $payment->except('message', 'additional_information')],
+    'except the type' => [fn (Payment $payment) => $payment->except('type')],
+    'only on the recipient' => [fn (Payment $payment) => tap($payment, fn () => $payment->recipient->only('name'))],
+    'permanent except on the recipient' => [fn (Payment $payment) => tap($payment, fn () => $payment->recipient->exceptPermanently('iban'))],
+    'except on the address' => [fn (Payment $payment) => tap($payment, fn () => $payment->recipient->address->except('city'))],
+]);
+
+it('keeps the selections and wrap of the caller when it builds a banking payment update', function (Closure $configure) {
+    $payment = new Payment(
+        uuid: 'uuid', recipient: new PaymentRecipient('API', 'CH00', new PaymentRecipientAddress('Street', '1', '3000', 'Bern', 'CH')),
+        amount: 1.25, type: 'iban', message: 'Thanks',
+    );
+    $configure($payment);
+    $context = fn (): array => [
+        $payment->getDataContext()->toSerializedArray(),
+        $payment->recipient->getDataContext()->toSerializedArray(),
+        $payment->recipient->address->getDataContext()->toSerializedArray(),
+    ];
+    $before = $context();
+
+    requestBody($payment, 'UPDATE');
+
+    expect($context())->toEqual($before);
+})->with([
+    'only' => [fn (Payment $payment) => $payment->onlyPermanently('message')],
+    'except' => [fn (Payment $payment) => $payment->exceptPermanently('message')],
+    'include' => [fn (Payment $payment) => $payment->includePermanently('recipient')],
+    'exclude' => [fn (Payment $payment) => $payment->excludePermanently('recipient')],
+    'wrap' => [fn (Payment $payment) => $payment->wrap('payment')],
+    'recipient' => [fn (Payment $payment) => $payment->recipient->only('name')],
+    'address' => [fn (Payment $payment) => $payment->recipient->address->exceptPermanently('city')],
+]);
+
+it('leaves unset recipient fields out of a banking payment update', function () {
+    $client = new BexioClient('mock-token');
+    $payment = Payment::useClient($client);
+    $payment->uuid = 'uuid';
+    $payment->recipient = PaymentRecipient::useClient($client);
+    $payment->recipient->name = 'API';
+
+    expect(requestBody($payment, 'UPDATE'))->toEqual(['recipient' => ['name' => 'API']]);
+});
 
 it('sends the full outgoing payment on update, even with a selection', function (Closure $select) {
     $payment = new OutgoingPayment(
@@ -99,7 +167,6 @@ it('sends the full outgoing payment on update, even with a selection', function 
         receiver_street: 'Street', receiver_house_no: '1', receiver_city: 'Bern', receiver_postcode: '3000', receiver_country_code: 'CH',
     );
 
-    // The contract requires more than the changed field. Which fields Bexio needs is open: #141.
     expect(requestBody($select($payment), 'UPDATE'))->toBe([
         'payment_id' => 'payment-id', 'execution_date' => '2026-01-05', 'amount' => 1.25, 'fee_type' => 'NO_FEE',
         'is_salary_payment' => false, 'reference_no' => 'R1', 'message' => 'Thanks', 'receiver_iban' => 'CH00', 'receiver_name' => 'API',

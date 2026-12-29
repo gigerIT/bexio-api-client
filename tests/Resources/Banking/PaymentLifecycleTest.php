@@ -15,7 +15,7 @@ it('creates updates and deletes an unsubmitted v4 banking payment', function (st
         allowance: $type === 'iban' ? 'fee_split' : null, is_salary: false, type: $type, account_id: $bank->uuid,
         additional_information: 'API sync disposable payment',
         qr_reference_number: $reference,
-        message: 'API sync test', is_editing_restricted: false,
+        message: 'API sync test', is_editing_restricted: true,
     ))->attachClient($client)->create();
     try {
         expect($payment->refresh()->uuid)->toBe($payment->uuid);
@@ -28,6 +28,17 @@ it('creates updates and deletes an unsubmitted v4 banking payment', function (st
             expect($updated->additional_information)->toBe('API sync updated')
                 ->and($updated->qr_reference_number)->toBe($reference);
         }
+
+        $stored = $payment->refresh();
+        $others = $stored->except('amount')->toArray();
+        $stored->amount = 1.75;
+        $selected = $type === 'iban' ? $stored->only('amount') : $stored->except('additional_information');
+        $selected->update();
+        $kept = $payment->refresh();
+        expect((float) $kept->amount)->toBe(1.75)
+            ->and($kept->is_editing_restricted)->toBeTrue()
+            ->and($type === 'iban' ? $kept->message : $kept->additional_information)->not->toBeEmpty()
+            ->and($kept->except('amount')->toArray())->toEqual($others);
     } finally {
         $payment->delete();
     }

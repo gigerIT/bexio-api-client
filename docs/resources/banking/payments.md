@@ -13,6 +13,22 @@ Updates include the payment `type`: the live API requires it although the
 published update schema omits it. QR requests omit the IBAN-only `allowance`
 field. Optional unset fields are omitted when the API rejects explicit nulls.
 
+Bexio replaces the whole payment on update and blanks optional fields that are
+missing from the request. The client therefore always sends every updatable
+field the instance holds, and `only()` and `except()` do not limit the update.
+An instance with unset optional fields, such as a new one from `useClient()`,
+blanks those fields at Bexio. Fetch the payment first, change it,
+then call `update()`:
+
+```php
+$payment = Payment::useClient($client)->find($paymentId);
+$payment->amount = 120.50;
+$payment->update();
+```
+
+Bexio rejects updates of payments created with `is_salary: true`
+("Payment not updatable").
+
 QR payments support `qr_reference_number` and `additional_information` on both
 create and update. For IBAN payments use `message`; the live API does not retain
 QR additional information on an IBAN payment. `purchase_reference` is accepted
@@ -22,6 +38,6 @@ List pagination uses zero-based `page` and `per-page`. The builder's
 `forPage(1, 20)` translates the public one-based page to API page zero.
 `offset()` and `orderBy()` are unsupported.
 
-Verified on 2026-10-02 with disposable, unsubmitted IBAN and QR payments,
+Verified on 2026-12-29 with disposable, unsubmitted IBAN and QR payments,
 including update and deletion. No transmission endpoint is invoked by these
 operations. [Official contract](https://docs.bexio.com/#tag/Payments).

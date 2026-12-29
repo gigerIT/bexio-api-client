@@ -79,24 +79,35 @@ class OutgoingPayment extends Resource
         )->toArray());
     }
 
+    /**
+     * Always the full body, whatever the caller selected with only() or except():
+     * Bexio replaces the payment and blanks optional fields that are left out.
+     */
     public function toUpdateApi(): array
     {
-        return $this->withoutNulls([
-            'payment_id' => $this->id,
-            'execution_date' => $this->execution_date,
-            'amount' => $this->amount,
-            'fee_type' => $this->fee_type,
-            'is_salary_payment' => $this->is_salary_payment,
-            'reference_no' => $this->reference_no,
-            'message' => $this->message,
-            'receiver_iban' => $this->receiver_iban,
-            'receiver_name' => $this->receiver_name,
-            'receiver_street' => $this->receiver_street,
-            'receiver_house_no' => $this->receiver_house_no,
-            'receiver_city' => $this->receiver_city,
-            'receiver_postcode' => $this->receiver_postcode,
-            'receiver_country_code' => $this->receiver_country_code,
-        ]);
+        $payload = ['payment_id' => $this->id];
+        foreach ([
+            'execution_date',
+            'amount',
+            'fee_type',
+            'is_salary_payment',
+            'reference_no',
+            'message',
+            'receiver_iban',
+            'receiver_name',
+            'receiver_street',
+            'receiver_house_no',
+            'receiver_city',
+            'receiver_postcode',
+            'receiver_country_code',
+        ] as $field) {
+            // Properties of a useClient() instance can be unset.
+            if (isset($this->{$field})) {
+                $payload[$field] = $this->{$field};
+            }
+        }
+
+        return $payload;
     }
 
     private function withoutNulls(array $payload): array

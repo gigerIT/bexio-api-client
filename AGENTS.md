@@ -80,8 +80,9 @@ All API DTOs extend `src/Resources/Resource.php`, which extends `Spatie\LaravelD
 - Constructor-promoted public properties = create/update payload fields.
 - Response-only fields usually normal public properties outside constructor.
 - Create/update requests usually call `$resource->except(...)->toArray()` to strip response-only fields before JSON.
-- To send a field under another name, rename its key in that array, as `Milestone::toApi()` does. A body built property by property ignores `only()`/`except()` and throws on the unset properties of a `useClient()` instance.
-- Limit the writable fields with `except()`: a second `only()` adds to the caller's `only()` instead of narrowing it. Test single properties with `isset()`, because they can be unset.
+- To send a field under another name, rename its key in that array, as `Milestone::toApi()` does. A body built property by property ignores `only()`/`except()`, and throws on the unset properties of a `useClient()` instance unless it tests them with `isset()`.
+- Where the caller's selection may limit the body, limit the writable fields with `except()`: a second `only()` adds to the caller's `only()` instead of narrowing it. Test single properties with `isset()`, because they can be unset.
+- Let `only()` limit an update body only after a live check that Bexio keeps left-out fields. Fill every optional field first and compare a fresh GET after the PUT.
 - To read a field under a second name, use `MapInputName`. `Resource::prepareForPipeline()` then copies a value given under the property name to the mapped name, because validation drops it otherwise, so an own `prepareForPipeline()` in such a resource must call the parent's. Models and static `validate()` still read only the mapped name, and a validated parent DTO passes a nested property name on without validating it. Adding the attribute to an existing property therefore breaks existing input, which is why `Milestone` maps its parent by hand.
 - Preserve split. Do not put response-only API fields in constructor-promoted properties unless valid create/update payload fields.
 
