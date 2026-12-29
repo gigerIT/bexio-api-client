@@ -22,7 +22,9 @@ apply; the API reports them as request exceptions.
 Bexio replaces the whole payment on update and blanks optional fields that are
 missing from the request. The client therefore always sends every updatable
 field the instance holds, and `only()` and `except()` do not limit the update.
-Fetch the payment first, change it, then call `update()`:
+An instance with unset optional fields, such as a new one from `useClient()`,
+blanks those fields at Bexio. Fetch the payment first, change it,
+then call `update()`:
 
 ```php
 $payment = OutgoingPayment::useClient($client)->find($paymentId);

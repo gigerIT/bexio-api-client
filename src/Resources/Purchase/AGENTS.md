@@ -1,6 +1,6 @@
 # Purchase
 
-Rules for bills, expenses and purchase orders. They add to the repository's root `AGENTS.md`.
+Rules for bills, expenses, outgoing payments and purchase orders. They add to the repository's root `AGENTS.md`.
 
 ## Purchase write payloads
 
