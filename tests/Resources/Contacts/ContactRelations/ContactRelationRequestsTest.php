@@ -9,17 +9,21 @@ use Bexio\Support\Data\SearchCriteria;
 use function Pest\Faker\fake;
 
 $testRelation = null;
+$connectToContact = null;
 
-it('can create a ContactRelation', function () use (&$testRelation) {
-    $connectToContact = new Contact(
+afterAll(function () use (&$connectToContact) {
+    $connectToContact?->delete();
+});
+
+it('can create a ContactRelation', function () use (&$testRelation, &$connectToContact) {
+    $connectToContact = (new Contact(
         contact_type_id: ContactType::PERSON,
         name_1: fake()->firstName(),
         name_2: fake()->lastName(),
-    );
-    $connectToContact = $connectToContact->attachClient(testClient())->save();
+    ))->attachClient(testClient())->save();
 
     $relation = new ContactRelation(
-        contact_id: testContactId(),
+        contact_id: testContact()->id,
         contact_sub_id: $connectToContact->id,
         description: fake()->sentence(),
     );

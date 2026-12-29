@@ -9,7 +9,7 @@ $testInvoice = null;
 it('can create an Invoice with a subitem position', function () use (&$testInvoice) {
     $testInvoice = new Invoice(
         title: 'Test Invoice',
-        contact_id: 1,
+        contact_id: testContact()->id,
     );
     $salesAccount = testSalesAccount();
 

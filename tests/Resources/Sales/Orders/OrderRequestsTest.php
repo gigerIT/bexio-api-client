@@ -15,7 +15,7 @@ $testOrder = null;
 it('can create an Order', function () use (&$testOrder) {
     $testOrder = new Order(
         title: sprintf('Test Order %s', uniqid()),
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d'),
         is_valid_to: date('Y-m-d', strtotime('+14 days')),
     );
@@ -148,7 +148,7 @@ it('can create an Order with an article position and convert it to an Invoice', 
     try {
         $order = new Order(
             title: sprintf('Article Position Order %s', uniqid()),
-            contact_id: 1,
+            contact_id: testContact()->id,
             is_valid_from: date('Y-m-d'),
             positions: new ItemPositionCollection([
                 new ItemPositionArticle(
@@ -194,21 +194,8 @@ it('can create an Order with an article position and convert it to an Invoice', 
             ->and($createdInvoice->id)->toBeInt()
             ->and($createdInvoice->contact_id)->toBe($createdOrder->contact_id);
     } finally {
-        if ($createdInvoice instanceof Invoice) {
-            try {
-                $createdInvoice->attachClient($client)->delete();
-            } catch (Throwable) {
-                // Cleanup failures should not hide the regression assertion result.
-            }
-        }
-
-        if ($createdOrder instanceof Order) {
-            try {
-                $createdOrder->attachClient($client)->delete();
-            } catch (Throwable) {
-                // Cleanup failures should not hide the regression assertion result.
-            }
-        }
+        $createdInvoice?->attachClient($client)->delete();
+        $createdOrder?->attachClient($client)->delete();
     }
 });
 
@@ -216,4 +203,4 @@ it('can delete an Order', function () use (&$testOrder) {
     $response = $testOrder->attachClient(testClient())->delete();
 
     expect($response)->toBeTrue();
-})->depends('it can create an Order', 'it can find an Order via the search endpoint');
+})->depends('it can create an Order');

@@ -17,10 +17,11 @@ it('can get Countries', function () {
 });
 
 it('can get a Country', function () {
-    $country = Country::useClient(testClient())->find(1);
+    $id = Country::useClient(testClient())->all()[0]->id;
+    $country = Country::useClient(testClient())->find($id);
 
     expect($country)->toBeInstanceOf(Country::class)
-        ->and($country->id)->toBeInt()
+        ->and($country->id)->toBe($id)
         ->and($country->name)->toBeString();
 });
 

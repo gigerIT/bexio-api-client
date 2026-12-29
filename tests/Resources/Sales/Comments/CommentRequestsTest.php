@@ -5,7 +5,7 @@ use Bexio\Resources\Sales\Comments\Comment;
 it('creates and retrieves comments on a disposable invoice', function () {
     $testInvoice = new \Bexio\Resources\Sales\Invoices\Invoice(
         title: 'Test Invoice',
-        contact_id: 1,
+        contact_id: testContact()->id,
     );
     $salesAccount = testSalesAccount();
 

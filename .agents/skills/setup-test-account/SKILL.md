@@ -58,13 +58,13 @@ python3 .agents/skills/setup-test-account/scripts/account.py prepare --token-fro
 ```
 
 It stops unless the token opens a company with a current `API-TEST-` name. It then
-creates what is missing: contact 1, the calendar years, a business activity, an item
-with a unit, an order with a delivery. It ends with the same list as the read-only
+creates what is missing: the calendar years, a business activity, an item with a unit,
+a contact with an order and its delivery. It ends with the same list as the read-only
 `check` command:
 
 - `[browser]`: go back to step 1 for this entry.
 - `[prepare]`: the API did not create it. Read the error, do not retry blindly.
-- `[default]`: Bexio normally ships it and tests use its fixed id. Report it.
+- `[default]`: Bexio normally ships it. Report it.
 
 ## 4. Secret
 

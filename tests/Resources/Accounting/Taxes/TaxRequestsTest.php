@@ -20,7 +20,7 @@ it('can get Taxes', function () {
 });
 
 it('can get a Tax', function () {
-    $tax = Tax::useClient(testClient())->find(3); //id 3 is available in the test environment
+    $tax = Tax::useClient(testClient())->find(testSaleTaxId());
 
     expect($tax)->toBeInstanceOf(Tax::class)
         ->and($tax->id)->toBeInt()

@@ -14,8 +14,8 @@ function createSalesConversionQuote(string $title): Quote
 {
     $quote = new Quote(
         title: sprintf('%s %s', $title, uniqid()),
-        contact_id: 1,
-        user_id: 1,
+        contact_id: testContact()->id,
+        user_id: testUserId(),
         is_valid_from: date('Y-m-d'),
         is_valid_until: date('Y-m-d', strtotime('+14 days')),
         positions: new ItemPositionCollection(),
@@ -50,7 +50,7 @@ function createSalesConversionOrder(string $title): Order
 {
     $order = new Order(
         title: sprintf('%s %s', $title, uniqid()),
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d'),
         is_valid_to: date('Y-m-d', strtotime('+14 days')),
     );
@@ -72,15 +72,12 @@ function createSalesConversionOrder(string $title): Order
 
 function deleteSalesConversionResource(Quote|Order|Invoice|null $resource): void
 {
-    if ($resource === null) {
-        return;
+    if ($resource instanceof Quote) {
+        // Bexio refuses to delete an accepted quote.
+        Quote::useClient(testClient())->revertIssue($resource->id);
     }
 
-    try {
-        $resource->attachClient(testClient())->delete();
-    } catch (Throwable) {
-        // Conversion tests should not fail because a remote cleanup request was rejected.
-    }
+    $resource?->attachClient(testClient())->delete();
 }
 
 it('can create an order from a quote', function () {
@@ -146,18 +143,14 @@ class AcceptQuoteForConversionTestRequest extends Request
 }
 
 it('can create a delivery from an order', function () {
+    // Bexio cannot delete a delivery and then keeps its order, so each run leaves this pair behind.
     $order = createSalesConversionOrder('Order to delivery');
+    $delivery = $order->attachClient(testClient())->createDelivery();
 
-    try {
-        $delivery = $order->attachClient(testClient())->createDelivery();
-
-        expect($delivery)->toBeInstanceOf(Delivery::class)
-            ->and($delivery->id)->toBeInt()
-            ->and($delivery->document_nr)->toBeString()
-            ->and($delivery->contact_id)->toBe($order->contact_id);
-    } finally {
-        deleteSalesConversionResource($order);
-    }
+    expect($delivery)->toBeInstanceOf(Delivery::class)
+        ->and($delivery->id)->toBeInt()
+        ->and($delivery->document_nr)->toBeString()
+        ->and($delivery->contact_id)->toBe($order->contact_id);
 });
 
 it('can create an invoice from an order', function () {

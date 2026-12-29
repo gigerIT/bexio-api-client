@@ -3,12 +3,25 @@
 namespace Tests;
 
 use Bexio\BexioServiceProvider;
+use Bexio\Resources\Contacts\Contacts\Contact;
 use Dotenv\Dotenv;
 use Orchestra\Testbench\TestCase as BaseTestCase;
 use Spatie\LaravelData\LaravelDataServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** The disposable contact of the current test file, created by testContact(). */
+    public static ?Contact $contact = null;
+
+    public static function tearDownAfterClass(): void
+    {
+        parent::tearDownAfterClass();
+
+        $contact = self::$contact;
+        self::$contact = null;
+        $contact?->delete();
+    }
+
     /**
      * Get package providers.
      *

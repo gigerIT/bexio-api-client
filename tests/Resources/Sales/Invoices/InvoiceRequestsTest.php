@@ -12,7 +12,7 @@ $testInvoice = null;
 it('can create an Invoice', function () use (&$testInvoice) {
     $testInvoice = new Invoice(
         title: 'Test Invoice',
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d'),
         is_valid_to: date('Y-m-d', strtotime('+14 days')),
     );
@@ -88,7 +88,7 @@ it('can create an Invoice with an article position', function () {
     try {
         $invoice = new Invoice(
             title: sprintf('Article Position Invoice %s', uniqid()),
-            contact_id: 1,
+            contact_id: testContact()->id,
             is_valid_from: date('Y-m-d'),
             is_valid_to: date('Y-m-d', strtotime('+14 days')),
             positions: new ItemPositionCollection([
@@ -123,4 +123,4 @@ it('can create an Invoice with an article position', function () {
 it('can delete an Invoice', function () use (&$testInvoice) {
     $response = $testInvoice->attachClient(testClient())->delete();
     expect($response)->toBeTrue();
-})->depends('it can create an Invoice', 'it can issue an Invoice', 'it can revert an issued Invoice');
+})->depends('it can create an Invoice');

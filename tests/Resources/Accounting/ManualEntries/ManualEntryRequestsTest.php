@@ -42,7 +42,7 @@ it('can create list update and delete a disposable Manual Entry', function () {
             'credit_account_id' => $creditAccount->id,
             'description' => 'Bexio API client live test',
             'amount' => 1.00,
-            'currency_id' => 1,
+            'currency_id' => testCurrencyId('CHF'),
             'currency_factor' => 1,
         ]],
     );

@@ -16,10 +16,11 @@ it('can get all Company Profiles', function () {
 
 
 it('can get a Company Profile', function () {
-    $companyProfile = CompanyProfile::useClient(testClient())->find(1);
+    $id = CompanyProfile::useClient(testClient())->all()[0]->id;
+    $companyProfile = CompanyProfile::useClient(testClient())->find($id);
 
     expect($companyProfile)->toBeInstanceOf(CompanyProfile::class)
-        ->and($companyProfile->id)->toBeInt()
+        ->and($companyProfile->id)->toBe($id)
         ->and($companyProfile->name)->toBeString();
 });
 

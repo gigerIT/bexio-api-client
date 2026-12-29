@@ -32,20 +32,22 @@ def complete_company():
     one = [{"id": 1}]
     return {
         "/2.0/company_profile": [{"id": 1, "name": COMPANY}],
-        "/3.0/users/me": {"id": 1}, "/3.0/users/1": {"id": 1},
+        "/3.0/users/me": {"id": 1},
         "/3.0/accounting/calendar_years": [
             {"start": f"{y}-01-01", "end": f"{y}-12-31", "created_at": f"{dt.date.today()}T08:00:00+00:00"}
             for y in (YEAR, YEAR + 1)],
         "/3.0/accounting/vat_periods": one, "/2.0/stock": one, "/2.0/stock_place": one, "/2.0/contact_branch": one,
         "/3.0/banking/accounts": [{"id": 1, "iban_nr": "x", "bc_nr": "762", "owner_zip": "8000", "owner_house_number": "1"}],
-        "/2.0/contact/1": {"id": 1}, "/2.0/client_service": one, "/2.0/article": [{"id": 1, "unit_id": 1}],
-        "/2.0/kb_delivery": one, "/2.0/unit": one, "/2.0/unit/1": {"id": 1}, "/2.0/country/1": {"id": 1},
-        "/3.0/taxes/3": {"id": 3}, "/3.0/taxes": [{"id": 3, "value": 8.1}],
+        "/2.0/client_service": one, "/2.0/article": [{"id": 1, "unit_id": 1}],
+        "/2.0/kb_delivery": one, "/2.0/unit": one, "/2.0/country": one,
+        "/3.0/taxes": [{"id": 3, "value": 8.1}],
         "/2.0/pr_project_state": one, "/2.0/pr_project_type": one, "/2.0/todo_status": one,
         "/2.0/timesheet_status": one, "/2.0/communication_kind": one, "/3.0/document_templates": one,
         "/3.0/accounting/business_years": one, "/2.0/account_groups": one,
-        "/3.0/currencies/1": {"id": 1, "name": "CHF"}, "/2.0/payment_type": [{"id": 2}],
-        "/2.0/accounts": [{"id": 77, "account_no": "3200"}],
+        "/3.0/currencies": [{"id": 4, "name": "CHF"}], "/2.0/payment_type": [{"id": 2}],
+        "/2.0/accounts": [
+            {"id": 76, "account_type": 1, "tax_id": 3, "is_active": True, "is_locked": True},
+            {"id": 77, "account_type": 1, "tax_id": 3, "is_active": True, "is_locked": False}],
     }
 
 
@@ -82,8 +84,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
             data[path] = data[path] + [{"start": f"{body['year']}-01-01", "end": f"{body['year']}-12-31",
                                         "created_at": f"{dt.date.today()}T08:00:00"}]
         elif path == "/2.0/contact":
-            data[f"/2.0/contact/{self.server.next_contact}"] = {"id": self.server.next_contact}
-            return self.reply(201, {"id": self.server.next_contact})
+            return self.reply(201, {"id": 8})
         elif path == "/2.0/kb_order":
             return self.reply(201, {"id": 5, "positions": [{"id": 9, "type": "KbPositionCustom", "amount": "1"}]})
         elif path == "/2.0/kb_order/5/delivery":
@@ -91,10 +92,6 @@ class Stub(http.server.BaseHTTPRequestHandler):
         else:
             data[path] = [{"id": 1, **body}]
         return self.reply(201, {"id": 1})
-
-    def do_DELETE(self):
-        self.server.posts.append(("DELETE " + self.path, None))
-        self.reply(200, {"success": True})
 
 
 class AccountTest(unittest.TestCase):
@@ -109,7 +106,7 @@ class AccountTest(unittest.TestCase):
             fake.chmod(0o755)
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
         self.server.data, self.server.posts, self.server.seen = complete_company(), [], []
-        self.server.redirect, self.server.fail, self.server.next_contact = set(), None, 1
+        self.server.redirect, self.server.fail = set(), None
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -144,27 +141,19 @@ class AccountTest(unittest.TestCase):
         data = self.server.data
         for path in ("/2.0/client_service", "/2.0/article", "/2.0/kb_delivery", "/2.0/stock", "/3.0/accounting/vat_periods"):
             data[path] = []
-        del data["/2.0/contact/1"]
         data["/3.0/accounting/calendar_years"].pop()
-        self.assertIn("7 missing", self.run_script("check")[1])
+        self.assertIn("6 missing", self.run_script("check")[1])
         self.assertEqual(self.server.posts, [])
         code, output = self.run_script("prepare")
         self.assertEqual(code, 1)
         self.assertIn("MISSING  VAT period  [browser]", output)
         self.assertIn("MISSING  stock location  [browser]", output)
         self.assertIn("2 missing", output)
-        self.assertEqual(self.server.posts[0][0], "/2.0/contact")
+        order = dict(self.server.posts)["/2.0/kb_order"]
+        self.assertEqual((order["contact_id"], order["positions"][0]["account_id"]), (8, 77))
         count = len(self.server.posts)
         self.run_script("prepare")
         self.assertEqual(len(self.server.posts), count)
-
-    def test_used_up_contact_id_stops_and_leaves_nothing(self):
-        del self.server.data["/2.0/contact/1"]
-        self.server.next_contact = 8
-        code, output = self.run_script("prepare")
-        self.assertEqual(code, 2)
-        self.assertIn("Contact 1 was deleted", output)
-        self.assertEqual(self.server.posts[-1][0], "DELETE /2.0/contact/8")
 
     def test_stores_the_token_and_clears_the_selection(self):
         code, output = self.run_script("store-token", "primary")
