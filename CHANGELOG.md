@@ -1,5 +1,27 @@
 # Changelog
 
+## [4.14.9](https://github.com/gigerIT/bexio-api-client/compare/v4.14.8...v4.14.9) (2026-12-29)
+
+
+### Bug Fixes
+
+* **payments:** always send the full body on payment updates ([#152](https://github.com/gigerIT/bexio-api-client/issues/152)) ([018edfd](https://github.com/gigerIT/bexio-api-client/commit/018edfd4901a984a0c8c61bc58fdf07a88509e96))
+
+
+### Documentation
+
+* **vat-periods:** state what was verified live ([#154](https://github.com/gigerIT/bexio-api-client/issues/154)) ([6723669](https://github.com/gigerIT/bexio-api-client/commit/6723669ade47c0605dbf0ede807fe1a515969278))
+
+
+### Tests
+
+* create or look up every record the live tests use ([#153](https://github.com/gigerIT/bexio-api-client/issues/153)) ([2ccc043](https://github.com/gigerIT/bexio-api-client/commit/2ccc0438dc503257dccabe1a435d30b7c55b728d))
+
+
+### Miscellaneous Chores
+
+* add setup-test-account skill for new Bexio trial companies ([#150](https://github.com/gigerIT/bexio-api-client/issues/150)) ([e1fad66](https://github.com/gigerIT/bexio-api-client/commit/e1fad66fb7a521fe18a6ea6d095ebbd1c76e2dee))
+
 ## [4.14.8](https://github.com/gigerIT/bexio-api-client/compare/v4.14.7...v4.14.8) (2026-12-29)
 
 
