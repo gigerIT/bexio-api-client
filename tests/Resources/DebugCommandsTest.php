@@ -36,7 +36,7 @@ it('searches a disposable draft by document number and inspects nested payments'
     app()->instance(BexioClient::class, $client);
     $invoice = new \Bexio\Resources\Sales\Invoices\Invoice(
         title: 'CLI-'.bin2hex(random_bytes(8)),
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d'),
         is_valid_to: date('Y-m-d', strtotime('+14 days')),
     );

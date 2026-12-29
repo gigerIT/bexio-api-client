@@ -17,10 +17,11 @@ it('can get Units', function () {
 });
 
 it('can get a Unit', function () {
-    $unit = Unit::useClient(testClient())->find(1);
+    $id = Unit::useClient(testClient())->all()[0]->id;
+    $unit = Unit::useClient(testClient())->find($id);
 
     expect($unit)->toBeInstanceOf(Unit::class)
-        ->and($unit->id)->toBeInt()
+        ->and($unit->id)->toBe($id)
         ->and($unit->name)->toBeString();
 });
 

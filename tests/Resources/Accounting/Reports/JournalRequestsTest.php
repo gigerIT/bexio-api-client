@@ -30,7 +30,7 @@ beforeEach(function () {
             'credit_account_id' => $this->creditAccount->id,
             'description' => $this->description,
             'amount' => 1.25,
-            'currency_id' => 1,
+            'currency_id' => testCurrencyId('CHF'),
             'currency_factor' => 1,
         ]],
     ))->attachClient(testClient())->create();
@@ -72,7 +72,7 @@ it('filters the Journal by account and date and keeps its references and currenc
         ->and($entry->amount)->toBe(1.25)
         ->and($entry->debit_account_id)->toBe($this->debitAccount->id)
         ->and($entry->credit_account_id)->toBe($this->creditAccount->id)
-        ->and($entry->currency_id)->toBe(1);
+        ->and($entry->currency_id)->toBe(testCurrencyId('CHF'));
 
     foreach (['currency_id', 'base_currency_id', 'currency_factor', 'base_currency_amount', 'ref_id', 'ref_class', 'ref_uuid'] as $field) {
         expect($row)->toHaveKey($field)

@@ -11,7 +11,7 @@ $testReminder = null;
 it('can create an Invoice for reminder tests', function () use (&$testInvoice) {
     $testInvoice = new Invoice(
         title: sprintf('Reminder Invoice %s', uniqid()),
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d', strtotime('-30 days')),
         is_valid_to: date('Y-m-d', strtotime('-14 days')),
     );
@@ -82,14 +82,14 @@ it('can search InvoiceReminders for an invoice', function () use (&$testInvoice,
 
 it('can delete an InvoiceReminder', function () use (&$testReminder) {
     expect($testReminder->attachClient(testClient())->delete())->toBeTrue();
-})->depends('it can create an InvoiceReminder', 'it can search InvoiceReminders for an invoice');
+})->depends('it can create an InvoiceReminder');
 
 it('can revert the Invoice after deleting reminders', function () use (&$testInvoice) {
     $response = Invoice::useClient(testClient())->revertIssue($testInvoice->id);
 
     expect($response->successful())->toBeTrue();
-})->depends('it can issue the Invoice before creating reminders', 'it can delete an InvoiceReminder');
+})->depends('it can issue the Invoice before creating reminders');
 
 it('can delete the Invoice used for reminder tests', function () use (&$testInvoice) {
     expect($testInvoice->attachClient(testClient())->delete())->toBeTrue();
-})->depends('it can create an Invoice for reminder tests', 'it can revert the Invoice after deleting reminders');
+})->depends('it can create an Invoice for reminder tests');

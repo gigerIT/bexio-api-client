@@ -10,7 +10,7 @@ $testAddress = null;
 
 it('can create an AdditionalAddress', function () use (&$testAddress) {
     $address = new AdditionalAddress(
-        contact_id: testContactId(),
+        contact_id: testContact()->id,
         name: fake()->word(),
         street_name: fake()->streetName(),
         house_number: fake()->buildingNumber(),
@@ -30,7 +30,7 @@ it('can create an AdditionalAddress', function () use (&$testAddress) {
 it('can get AdditionalAddresses', function () {
     $addresses = AdditionalAddress::useClient(testClient())
         ->query()
-        ->forContact(testContactId())
+        ->forContact(testContact()->id)
         ->get();
 
     expect($addresses)->toBeArray();
@@ -40,7 +40,7 @@ it('can get AdditionalAddresses', function () {
 it('can get AdditionalAddresses using query builder', function () {
     $addresses = AdditionalAddress::useClient(testClient())
         ->query()
-        ->forContact(testContactId())
+        ->forContact(testContact()->id)
         ->limit(5)
         ->get();
 
@@ -52,7 +52,7 @@ it('can get AdditionalAddresses using query builder', function () {
 it('can get first AdditionalAddress using query builder', function () use (&$testAddress) {
     $address = AdditionalAddress::useClient(testClient())
         ->query()
-        ->forContact(testContactId())
+        ->forContact(testContact()->id)
         ->first();
 
     if ($address === null) {
@@ -67,7 +67,7 @@ it('can get an AdditionalAddress', function () use (&$testAddress) {
     // Create an instance with contact_id to use find()
     $addressFinder = new AdditionalAddress(
         id: null,
-        contact_id: testContactId()
+        contact_id: testContact()->id
     );
     $address = $addressFinder->attachClient(testClient())->find($testAddress->id);
 
@@ -80,7 +80,7 @@ it('can get an AdditionalAddress', function () use (&$testAddress) {
 it('can search AdditionalAddresses', function () use (&$testAddress) {
     $addresses = AdditionalAddress::useClient(testClient())
         ->query()
-        ->forContact(testContactId())
+        ->forContact(testContact()->id)
         ->where('name', SearchCriteria::LIKE, $testAddress->name)
         ->get();
 

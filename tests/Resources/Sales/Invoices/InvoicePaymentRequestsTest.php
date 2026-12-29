@@ -16,7 +16,7 @@ it('can create list fetch and delete a disposable InvoicePayment', function () {
 
     $invoice = new Invoice(
         title: sprintf('Payment Invoice %s', uniqid()),
-        contact_id: 1,
+        contact_id: testContact()->id,
         is_valid_from: date('Y-m-d'),
         is_valid_to: date('Y-m-d', strtotime('+30 days')),
     );
@@ -46,7 +46,6 @@ it('can create list fetch and delete a disposable InvoicePayment', function () {
             date: date('Y-m-d'),
             value: '10.00',
             bank_account_id: $bankAccount->id,
-            payment_type_id: 2,
         ))
             ->attachClient($client)
             ->create();

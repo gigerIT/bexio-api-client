@@ -17,8 +17,8 @@ it('can create a Quote', function () use (&$testQuote) {
 
     $quote = new Quote(
         title: sprintf('Test Quote %s', uniqid()),
-        contact_id: 1,
-        user_id: 1,
+        contact_id: testContact()->id,
+        user_id: testUserId(),
         is_valid_from: date('Y-m-d'),
         is_valid_until: date('Y-m-d', strtotime('+14 days')),
         positions: new ItemPositionCollection(),
@@ -112,8 +112,8 @@ it('can create a Quote with an article position', function () {
     try {
         $quote = new Quote(
             title: sprintf('Article Position Quote %s', uniqid()),
-            contact_id: 1,
-            user_id: 1,
+            contact_id: testContact()->id,
+            user_id: testUserId(),
             is_valid_from: date('Y-m-d'),
             is_valid_until: date('Y-m-d', strtotime('+14 days')),
             positions: new ItemPositionCollection([
@@ -146,4 +146,4 @@ it('can create a Quote with an article position', function () {
 
 it('can delete a Quote', function () use (&$testQuote) {
     expect($testQuote->attachClient(testClient())->delete())->toBeTrue();
-})->depends('it can create a Quote', 'it can get a Quote');
+})->depends('it can create a Quote');

@@ -13,10 +13,11 @@ it('can get Users', function () {
 });
 
 it('can get a User', function () {
-    $user = User::useClient(testClient())->find(1);
+    $id = User::useClient(testClient())->all()[0]->id;
+    $user = User::useClient(testClient())->find($id);
 
     expect($user)->toBeInstanceOf(User::class)
-        ->and($user->id)->toBeInt()
+        ->and($user->id)->toBe($id)
         ->and($user->email)->toBeString();
 });
 

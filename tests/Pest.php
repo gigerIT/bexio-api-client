@@ -4,10 +4,12 @@ use Bexio\BexioClient;
 use Bexio\Resources\Accounting\Accounts\Account;
 use Bexio\Resources\Accounting\Accounts\Requests\GetAccountsRequest;
 use Bexio\Resources\Accounting\CalendarYears\CalendarYear;
+use Bexio\Resources\Accounting\Currencies\Currency;
 use Bexio\Resources\Accounting\Taxes\Requests\GetTaxesRequest;
 use Bexio\Resources\Accounting\Taxes\Tax;
 use Bexio\Resources\Banking\BankAccounts\BankAccount;
 use Bexio\Resources\Contacts\Contacts\Contact;
+use Bexio\Resources\Contacts\Contacts\Enums\ContactType;
 use Bexio\Resources\Items\Items\Item;
 use Bexio\Resources\Other\Users\User;
 use Bexio\Resources\Projects\Projects\Project;
@@ -127,14 +129,28 @@ function withTestProject(callable $callback): mixed
     }
 }
 
-function testContact()
+/** One disposable contact per test file. TestCase deletes it after the last test, also when a test failed. */
+function testContact(): Contact
 {
-    static $contact;
+    return Tests\TestCase::$contact ??= (new Contact(
+        contact_type_id: ContactType::COMPANY,
+        name_1: 'API test ' . Str::uuid(),
+    ))->attachClient(testClient())->create();
 }
 
-function testContactId(): int
+function testUserId(): int
 {
-    return 1;
+    static $id;
+
+    return $id ??= User::useClient(testClient())->me()->id;
+}
+
+function testCurrencyId(string $code): int
+{
+    static $ids;
+    $ids ??= array_column(Currency::useClient(testClient())->all(), 'id', 'name');
+
+    return $ids[$code];
 }
 
 
@@ -157,6 +173,7 @@ function testSaleTaxId(): int
 }
 
 
+/** An open revenue account that has a default tax. */
 function testSalesAccount(): Account
 {
     static $account;
@@ -164,7 +181,9 @@ function testSalesAccount(): Account
         $request = new GetAccountsRequest();
         $response = testClient()->send($request);
         $accounts = Account::collect($response->json(), Collection::class);
-        $account = $accounts->firstWhere('account_no', '=', 3200);
+        // Account type 1 is revenue.
+        $account = $accounts->first(fn (Account $account): bool => $account->account_type === 1
+            && $account->tax_id !== null && $account->is_active && ! $account->is_locked);
     }
 
     return $account;

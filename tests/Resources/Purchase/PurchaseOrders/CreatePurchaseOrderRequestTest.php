@@ -9,7 +9,7 @@ it('can create a Purchase Order', function () {
 
     try {
         $createdPurchaseOrder = (new PurchaseOrder(
-            contact_id: testContactId(),
+            contact_id: testContact()->id,
             title: $title,
             is_valid_from: now()->toDateString(),
             is_valid_to: now()->addDays(14)->toDateString(),
@@ -19,7 +19,7 @@ it('can create a Purchase Order', function () {
 
         expect($createdPurchaseOrder)->toBeInstanceOf(PurchaseOrder::class)
             ->and($createdPurchaseOrder->id)->toBeInt()
-            ->and($createdPurchaseOrder->contact_id)->toBe(testContactId())
+            ->and($createdPurchaseOrder->contact_id)->toBe(testContact()->id)
             ->and($createdPurchaseOrder->title)->toBe($title);
 
         $fetchedPurchaseOrder = PurchaseOrder::useClient($client)->find($createdPurchaseOrder->id);

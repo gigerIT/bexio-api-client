@@ -162,6 +162,12 @@ def calendar_year_missing(api, year):
     return not any(row["start"][:10] <= day <= row["end"][:10] for row in api.get("/3.0/accounting/calendar_years"))
 
 
+def sales_account(api):
+    """An open revenue account (type 1) that has a default tax, as testSalesAccount() picks it."""
+    return next((row["id"] for row in api.get("/2.0/accounts") if row.get("account_type") == 1
+                 and row.get("tax_id") and row.get("is_active") and not row.get("is_locked")), None)
+
+
 def requirements(api):
     """Yield (name, met, fix). fix is browser, prepare or default (expected in every company)."""
     year = dt.date.today().year
@@ -180,25 +186,23 @@ def requirements(api):
 
     for wanted in (year, year + 1):
         yield f"calendar year {wanted}", not calendar_year_missing(api, wanted), "prepare"
-    yield "contact with id 1", exists("/2.0/contact/1"), "prepare"
     yield "business activity", exists("/2.0/client_service"), "prepare"
     yield "item with a unit", any(row.get("unit_id") for row in api.get("/2.0/article")), "prepare"
     yield "delivery", exists("/2.0/kb_delivery"), "prepare"
 
     for name, path in (
-        ("user 1", "/3.0/users/1"), ("unit 1", "/2.0/unit/1"), ("country 1", "/2.0/country/1"),
-        ("tax 3", "/3.0/taxes/3"), ("purchase tax", f"/3.0/taxes?types=pre_tax&date={today}"),
+        ("unit", "/2.0/unit"), ("country", "/2.0/country"), ("payment type", "/2.0/payment_type"),
+        ("purchase tax", f"/3.0/taxes?types=pre_tax&date={today}"),
         ("project status", "/2.0/pr_project_state"), ("project type", "/2.0/pr_project_type"),
         ("task status", "/2.0/todo_status"), ("timesheet status", "/2.0/timesheet_status"),
         ("communication type", "/2.0/communication_kind"), ("document template", "/3.0/document_templates"),
         ("business year", "/3.0/accounting/business_years"), ("account group", "/2.0/account_groups"),
     ):
         yield name, exists(path), "default"
-    yield "currency 1 is CHF", (api.get("/3.0/currencies/1", missing_ok=True) or {}).get("name") == "CHF", "default"
-    yield "payment type 2", any(row["id"] == 2 for row in api.get("/2.0/payment_type")), "default"
+    yield "currency CHF", any(row.get("name") == "CHF" for row in api.get("/3.0/currencies")), "default"
     yield "active sales tax above 0 %", any(
         float(row.get("value") or 0) > 0 for row in api.get("/3.0/taxes?scope=active&types=sales_tax")), "default"
-    yield "account 3200", any(str(row.get("account_no")) == "3200" for row in api.get("/2.0/accounts")), "default"
+    yield "open revenue account with a default tax", sales_account(api) is not None, "default"
 
 
 def check(api):
@@ -213,14 +217,6 @@ def prepare(api):
     """Create what the API can create, only where it is missing."""
     user = api.get("/3.0/users/me")["id"]
     year = dt.date.today().year
-    # Before any other contact, because the first one gets id 1.
-    if not api.get("/2.0/contact/1", missing_ok=True):
-        contact = api.post("/2.0/contact", {"contact_type_id": 1, "name_1": "API test contact",
-                                            "user_id": user, "owner_id": user})
-        if contact["id"] != 1:
-            api.request("DELETE", f"/2.0/contact/{contact['id']}")
-            raise Stop("Contact 1 was deleted. Try: bexio:api PATCH /2.0/contact/1/restore")
-        print("created  contact 1")
     for wanted in (year, year + 1):
         if calendar_year_missing(api, wanted):
             api.post("/3.0/accounting/calendar_years", {"year": str(wanted)})
@@ -233,15 +229,19 @@ def prepare(api):
                                   "unit_id": api.get("/2.0/unit")[0]["id"], "user_id": user})
         print("created  item")
     if not api.get("/2.0/kb_delivery"):
-        account = next(row["id"] for row in api.get("/2.0/accounts") if str(row.get("account_no")) == "3200")
+        account = sales_account(api)
+        if account is None:
+            raise Stop("No open revenue account with a default tax, which the order needs.")
         tax = api.get("/3.0/taxes?scope=active&types=sales_tax")[0]["id"]
+        contact = api.post("/2.0/contact", {"contact_type_id": 1, "name_1": "API test contact",
+                                            "user_id": user, "owner_id": user})["id"]
         order = api.post("/2.0/kb_order", {
-            "title": "API test order", "contact_id": 1, "user_id": user, "is_valid_from": dt.date.today().isoformat(),
+            "title": "API test order", "contact_id": contact, "user_id": user, "is_valid_from": dt.date.today().isoformat(),
             "positions": [{"type": "KbPositionCustom", "amount": "1", "text": "API test position",
                            "unit_price": "100", "tax_id": tax, "account_id": account}]})
         api.post(f"/2.0/kb_order/{order['id']}/delivery", {"positions": [
             {"id": row["id"], "type": row["type"], "amount": row["amount"]} for row in order["positions"]]})
-        print("created  order and delivery")
+        print("created  contact, order and delivery")
 
 
 # --- Secret ------------------------------------------------------------------

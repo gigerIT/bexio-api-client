@@ -21,8 +21,8 @@ it('can validate a Bill document number', function () {
 
 it('can create a Bill', closure: function () use (&$testBill) {
     $testBill = new Bill(
-        supplier_id: 1,
-        contact_partner_id: 1,
+        supplier_id: testContact()->id,
+        contact_partner_id: testContact()->id,
         address: new BillAddress(
             lastname_company: 'Test Company',
             type: BillAddressType::COMPANY,
@@ -109,4 +109,4 @@ it('can duplicate a Bill', function () use (&$testBill) {
 it('can delete a Bill', function () use (&$testBill) {
     $result = $testBill->attachClient(testClient())->delete();
     expect($result)->toBeTrue();
-})->depends('it can create a Bill', 'it can get a Bill', 'it can update a Bill', 'it can duplicate a Bill');
+})->depends('it can create a Bill');
