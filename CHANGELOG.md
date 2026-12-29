@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.14.8](https://github.com/gigerIT/bexio-api-client/compare/v4.14.7...v4.14.8) (2026-12-29)
+
+
+### Bug Fixes
+
+* **expenses:** stop sending fields that Bexio rejects on create and update ([#147](https://github.com/gigerIT/bexio-api-client/issues/147)) ([432a253](https://github.com/gigerIT/bexio-api-client/commit/432a2536e49e9f513a2b0828f8fd6d92f4b0ae18))
+
+
+### Tests
+
+* make live read tests create and delete their own records ([#146](https://github.com/gigerIT/bexio-api-client/issues/146)) ([3da0a86](https://github.com/gigerIT/bexio-api-client/commit/3da0a86082a66cb8aa78236f8e2cfb6df5f23011))
+
+
+### Continuous Integration
+
+* list every skipped live test with its reason ([#144](https://github.com/gigerIT/bexio-api-client/issues/144)) ([330bf5b](https://github.com/gigerIT/bexio-api-client/commit/330bf5b236f823297a34071f2f175bff070392f4)), closes [#141](https://github.com/gigerIT/bexio-api-client/issues/141)
+
 ## [4.14.7](https://github.com/gigerIT/bexio-api-client/compare/v4.14.6...v4.14.7) (2026-12-27)
 
 
