@@ -28,6 +28,19 @@ it('creates updates and deletes an unsubmitted v4 banking payment', function (st
             expect($updated->additional_information)->toBe('API sync updated')
                 ->and($updated->qr_reference_number)->toBe($reference);
         }
+
+        $stored = $payment->refresh();
+        foreach ([
+            [1.75, fn () => $stored->only('amount')],
+            [2.25, fn () => $stored->except('message', 'additional_information')],
+        ] as [$amount, $select]) {
+            $stored->amount = $amount;
+            $select()->update();
+            $kept = $payment->refresh();
+            expect((float) $kept->amount)->toBe($amount)
+                ->and($kept->except('amount')->toArray())->toEqual($stored->except('amount')->toArray())
+                ->and($type === 'iban' ? $kept->message : $kept->additional_information)->not->toBeEmpty();
+        }
     } finally {
         $payment->delete();
     }

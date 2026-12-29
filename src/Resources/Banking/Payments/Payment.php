@@ -89,9 +89,13 @@ class Payment extends Resource
             ->exceptWhen('allowance', ! isset($this->allowance) || (isset($this->type) && $this->type === 'qr'));
     }
 
+    /**
+     * Always the full body, whatever the caller selected with only() or except():
+     * Bexio replaces the payment and blanks optional fields that are left out.
+     */
     public function toUpdateApi(): Payment
     {
-        return $this->only(
+        return $this->setDataContext(null)->only(
             // The live update endpoint requires the type despite its omitted schema field.
             'type',
             'allowance',
