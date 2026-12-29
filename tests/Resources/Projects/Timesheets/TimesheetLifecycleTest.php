@@ -5,7 +5,7 @@ use Bexio\Resources\Projects\Projects\Project;
 use Bexio\Resources\Projects\Timesheets\Timesheet;
 use Bexio\Support\Data\SearchCriteria;
 
-it('creates updates searches and deletes a timesheet with duration tracking', function () {
+it('creates reads updates searches and deletes a timesheet with duration tracking', function () {
     withTestProject(function (Project $project): void {
         $activity = BusinessActivity::useClient(testClient())->query()->first();
         if ($activity === null) {
@@ -18,7 +18,11 @@ it('creates updates searches and deletes a timesheet with duration tracking', fu
         ))->attachClient(testClient())->create();
         try {
             expect($timesheet->id)->toBeInt()
-                ->and($timesheet->refresh()->duration)->toBe('1:15');
+                ->and($timesheet->refresh()->duration)->toBe('1:15')
+                ->and(Timesheet::useClient(testClient())->find($timesheet->id)->id)->toBe($timesheet->id)
+                ->and(array_column(Timesheet::useClient(testClient())->all(), 'id'))->toContain($timesheet->id)
+                // Another worker can own the first record, so only its type is known.
+                ->and(Timesheet::useClient(testClient())->query()->first())->toBeInstanceOf(Timesheet::class);
             $timesheet->tracking = ['type' => 'duration', 'date' => date('Y-m-d'), 'duration' => '00:30'];
             $timesheet = $timesheet->update();
             expect($timesheet->duration)->toBe('0:30');

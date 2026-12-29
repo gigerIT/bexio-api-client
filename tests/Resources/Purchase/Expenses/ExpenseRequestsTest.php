@@ -1,7 +1,7 @@
 <?php
 
 use Bexio\Resources\Purchase\Expenses\Expense;
-use Tests\Support\LiveApiContracts;
+use Bexio\Resources\Purchase\Expenses\Requests\GetExpensesRequest;
 
 it('can validate an Expense document number', function () {
     $documentNumber = 'EX-' . date('YmdHis') . '-' . random_int(1000, 9999);
@@ -13,21 +13,30 @@ it('can validate an Expense document number', function () {
         ->and($validation['valid'])->toBeBool();
 });
 
-it('can get an indexed Expense', function () {
+it('creates lists gets and deletes a draft Expense', function () {
     $client = testClient();
-    $expenses = Expense::useClient($client)->query()->limit(20)->get();
+    $title = 'API expense ' . uniqid();
+    // Bexio does not delete a booked expense, so this one stays a draft.
+    $expense = (new Expense(
+        paid_on: date('Y-m-d'),
+        currency_code: 'CHF',
+        amount: 1.25,
+        title: $title,
+    ))->attachClient($client)->create();
 
-    $expense = LiveApiContracts::assertFirstIndexedCandidateCanBeShown(
-        client: $client,
-        resourceClass: Expense::class,
-        candidates: $expenses,
-        identifier: static fn (Expense $expense): ?string => $expense->id,
-        emptyMessage: 'No expenses available',
-        unretrievableMessage: 'No retrievable expenses available',
-    );
+    try {
+        $list = new GetExpensesRequest(title: $title);
+        $listed = $list->createDtoFromResponse($client->send($list));
+        $found = Expense::useClient($client)->find($expense->id);
 
-    expect($expense)->toBeInstanceOf(Expense::class)
-        ->and($expense->id)->toBeString();
+        expect(array_column($listed, 'id'))->toBe([$expense->id])
+            ->and($found)->toBeInstanceOf(Expense::class)
+            ->and($found->id)->toBe($expense->id)
+            ->and($found->title)->toBe($title)
+            ->and($found->status)->toBe('DRAFT');
+    } finally {
+        $expense->delete();
+    }
 });
 
 it('limits live expense index queries', function () {
