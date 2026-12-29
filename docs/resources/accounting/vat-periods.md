@@ -20,6 +20,13 @@ These fields are read-only. The existing `status` property represents `open`,
 
 Contract checked 2026-10-02 against the official
 [VAT period schema](https://docs.bexio.com/#operation/ShowVatPeriod).
-Live verification of the date mapping and added fields remains pending because
-the test account currently returns no VAT periods; see
-[`docs/api-sync/`](../../api-sync/).
+
+Verified live on 2026-12-29 with one closed quarter, the only period in the test
+account. List and show return `start`, `end`, `type`, `status` and `closed_at`, and
+the client maps them unchanged: `start` to `date_from`, `end` to `date_to`. All
+three dates have the format `YYYY-MM-DD`. The response contains no `uuid`, so that
+property stays null.
+
+Not seen live: the types `semester` and `annual`, the statuses `open` and
+`closed_with_message`, and a null `closed_at`. A settled quarter is what made the
+list return a period; before that it was empty.
