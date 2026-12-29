@@ -11,18 +11,6 @@ use Bexio\Resources\Accounting\ManualEntries\Requests\GetManualEntryFileRequest;
 use Bexio\Resources\Accounting\ManualEntries\Requests\DeleteManualEntryFileRequest;
 use Bexio\Resources\Files\File;
 
-it('can get Manual Entries', function () {
-    $entries = ManualEntry::useClient(testClient())->all();
-
-    if (count($entries) === 0) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No manual entries available');
-    }
-
-    expect($entries)->toBeArray()
-        ->and($entries[0])->toBeInstanceOf(ManualEntry::class)
-        ->and($entries[0]->id)->toBeInt();
-});
-
 it('does not expose unsupported Manual Entry show operations', function () {
     LiveApiContracts::assertUnsupportedShowOperation(
         resource: ManualEntry::useClient(testClient()),
@@ -31,7 +19,7 @@ it('does not expose unsupported Manual Entry show operations', function () {
     );
 });
 
-it('can create update and delete a disposable Manual Entry', function () {
+it('can create list update and delete a disposable Manual Entry', function () {
     $client = testClient();
     $accounts = array_values(array_filter(
         Account::useClient($client)->all(),
@@ -69,7 +57,10 @@ it('can create update and delete a disposable Manual Entry', function () {
 
         expect($createdEntry)->toBeInstanceOf(ManualEntry::class)
             ->and($createdEntry->id)->toBeInt()
-            ->and($createdEntry->entries)->not->toBeEmpty();
+            ->and($createdEntry->entries)->not->toBeEmpty()
+            ->and(array_column(ManualEntry::useClient($client)->all(), 'id'))->toContain($createdEntry->id)
+            // Another worker can own the first record, so only its type is known.
+            ->and(ManualEntry::useClient($client)->query()->first())->toBeInstanceOf(ManualEntry::class);
 
         $createdEntry->reference_nr = 'Updated ' . $createdEntry->reference_nr;
         $updatedEntry = $createdEntry->attachClient($client)->update();
@@ -101,15 +92,4 @@ it('can create update and delete a disposable Manual Entry', function () {
         }
         unlink($uploadPath);
     }
-});
-
-it('can get first Manual Entry using query builder', function () {
-    $entry = ManualEntry::useClient(testClient())->query()->first();
-
-    if (!$entry) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No manual entries available');
-    }
-
-    expect($entry)->toBeInstanceOf(ManualEntry::class)
-        ->and($entry->id)->toBeInt();
 });

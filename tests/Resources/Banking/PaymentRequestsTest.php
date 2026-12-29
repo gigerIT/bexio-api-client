@@ -1,50 +1,30 @@
 <?php
 
-namespace Bexio\Resources\Banking;
-
 use Bexio\Resources\Banking\Payments\Payment;
-use Saloon\Exceptions\Request\Statuses\NotFoundException;
+use Bexio\Resources\Banking\Payments\PaymentRecipient;
 
-it('can get Payments', function () {
-    $payments = Payment::useClient(testClient())->query()->perPage(1)->get();
+it('lists and gets a disposable Payment', function () {
+    $client = testClient();
+    $bank = testBankAccountWithIban($client);
+    $payment = (new Payment(
+        recipient: PaymentRecipient::from([
+            'name' => 'API read test', 'iban' => 'CH8100700110005554634',
+            'address' => ['street_name' => 'Teststrasse', 'house_number' => '1', 'zip' => '8000', 'city' => 'Zurich', 'country_code' => 'CH'],
+        ]),
+        amount: 1.25, currency: 'CHF', execution_date: nextPaymentExecutionDate(),
+        allowance: 'fee_split', is_salary: false, type: 'iban', account_id: $bank->uuid,
+        additional_information: 'API disposable payment',
+        message: 'API read test', is_editing_restricted: false,
+    ))->attachClient($client)->create();
 
-    if (empty($payments)) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No payments available');
+    try {
+        $payments = Payment::useClient($client)->query()->perPage(500)->get();
+        $found = Payment::useClient($client)->find($payment->uuid);
+
+        expect(array_column($payments, 'uuid'))->toContain($payment->uuid)
+            ->and($found)->toBeInstanceOf(Payment::class)
+            ->and($found->uuid)->toBe($payment->uuid);
+    } finally {
+        $payment->delete();
     }
-
-    expect($payments)->toBeArray()
-        ->and($payments[0])->toBeInstanceOf(Payment::class)
-        ->and($payments[0]->uuid ?? $payments[0]->id)->not->toBeNull();
 });
-
-it('can get a Payment', function () {
-    $payments = Payment::useClient(testClient())->query()->perPage(20)->get();
-
-    if (empty($payments)) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No payments available');
-    }
-
-    $payment = null;
-
-    foreach ($payments as $candidate) {
-        $identifier = $candidate->uuid ?? (string)$candidate->id;
-
-        try {
-            $payment = Payment::useClient(testClient())->find($identifier);
-
-            break;
-        } catch (NotFoundException) {
-            continue;
-        }
-    }
-
-    if (! $payment) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No retrievable payments available');
-    }
-
-    expect($payment)->toBeInstanceOf(Payment::class)
-        ->and($payment->uuid ?? $payment->id)->not->toBeNull();
-});
-
-
-

@@ -156,10 +156,6 @@ function resourceHasLiveFindCoverage(string $resourceClass, string $shortName): 
         if (preg_match('/\$[A-Za-z_][A-Za-z0-9_]*->[^;]*?find\(/s', $source)) {
             return true;
         }
-
-        if (str_contains($source, 'LiveApiContracts::assertFirstIndexedCandidateCanBeShown')) {
-            return true;
-        }
     }
 
     return false;

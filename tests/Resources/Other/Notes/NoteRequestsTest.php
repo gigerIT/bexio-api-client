@@ -9,64 +9,6 @@ use Bexio\Resources\Other\Notes\Requests\UpdateNoteRequest;
 use Bexio\Resources\Other\Users\User;
 use Bexio\Support\Data\SearchCriteria;
 
-it('can get Notes', function () {
-    $notes = Note::useClient(testClient())->all();
-
-    if (count($notes) === 0) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No notes available');
-    }
-
-    expect($notes)->toBeArray()
-        ->and($notes[0])->toBeInstanceOf(Note::class)
-        ->and($notes[0]->id)->toBeInt();
-});
-
-it('can get a Note', function () {
-    $notes = Note::useClient(testClient())->all();
-    if (count($notes) === 0) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No notes available');
-    }
-
-    $note = Note::useClient(testClient())->find($notes[0]->id);
-
-    expect($note)->toBeInstanceOf(Note::class)
-        ->and($note->id)->toBeInt()
-        ->and($note->subject)->toBeString();
-});
-
-it('can search Notes', function () {
-    $notes = Note::useClient(testClient())->all();
-
-    if (count($notes) === 0) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No notes available');
-    }
-
-    $searchable = collect($notes)->first(fn (Note $note): bool => filled($note->subject));
-
-    if (! $searchable) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No searchable note available');
-    }
-
-    $results = Note::useClient(testClient())
-        ->query()
-        ->where('subject', SearchCriteria::LIKE, $searchable->subject)
-        ->get();
-
-    expect($results)->toBeArray()
-        ->and($results[0])->toBeInstanceOf(Note::class);
-});
-
-it('can get first Note using query builder', function () {
-    $note = Note::useClient(testClient())->query()->first();
-
-    if (!$note) {
-        \PHPUnit\Framework\Assert::markTestSkipped('No notes available');
-    }
-
-    expect($note)->toBeInstanceOf(Note::class)
-        ->and($note->id)->toBeInt();
-});
-
 it('builds note write requests with API payload names', function () {
     $note = new Note(
         id: 123,
@@ -104,7 +46,7 @@ it('builds note write requests with API payload names', function () {
         ->not->toHaveKeys(['id', 'project_id']);
 });
 
-it('can create update and delete a disposable Note', function () {
+it('can create read search update and delete a disposable Note', function () {
     $user = User::useClient(testClient())->me();
 
     $note = (new Note(
@@ -117,6 +59,20 @@ it('can create update and delete a disposable Note', function () {
         ->create();
 
     try {
+        $found = Note::useClient(testClient())->find($note->id);
+        $matches = Note::useClient(testClient())
+            ->query()
+            ->where('subject', SearchCriteria::LIKE, $note->subject)
+            ->get();
+
+        expect($found)->toBeInstanceOf(Note::class)
+            ->and($found->id)->toBe($note->id)
+            ->and($found->subject)->toBe($note->subject)
+            ->and(array_column(Note::useClient(testClient())->all(), 'id'))->toContain($note->id)
+            ->and(array_column($matches, 'id'))->toBe([$note->id])
+            // Another worker can own the first record, so only its type is known.
+            ->and(Note::useClient(testClient())->query()->first())->toBeInstanceOf(Note::class);
+
         $note->subject .= ' updated';
         $updated = $note->update();
 

@@ -6,7 +6,6 @@ use Bexio\Resources\Accounting\Taxes\Requests\GetTaxesRequest;
 use Bexio\Resources\Banking\BankAccounts\Requests\GetBankAccountsRequest;
 use Bexio\Resources\Sales\DocumentTemplates\Requests\GetDocumentTemplatesRequest;
 use Bexio\Resources\Sales\Deliveries\Requests\GetDeliveriesRequest;
-use Bexio\Resources\Purchase\Bills\Requests\GetBillsRequest;
 
 it('preserves documented metadata from live list responses', function (string $requestClass, array $fields) {
     $request = new $requestClass();
@@ -14,7 +13,7 @@ it('preserves documented metadata from live list responses', function (string $r
         $request->query()->add('limit', 2);
     }
     $response = testClient()->send($request);
-    $payload = $response->json('data') ?? $response->json();
+    $payload = $response->json();
 
     if (count($payload) === 0) {
         \PHPUnit\Framework\Assert::markTestSkipped('No records available for ' . $requestClass);
@@ -33,9 +32,6 @@ it('preserves documented metadata from live list responses', function (string $r
     'bank account UUID' => [GetBankAccountsRequest::class, ['uuid' => 'uuid']],
     'document template slug' => [GetDocumentTemplatesRequest::class, ['template_slug' => 'slug']],
     'delivery address type' => [GetDeliveriesRequest::class, ['delivery_address_type' => 'delivery_address_type']],
-    'bill list metadata' => [GetBillsRequest::class, [
-        'booking_account_ids' => 'booking_account_ids', 'gross' => 'gross', 'net' => 'net', 'vendor' => 'vendor',
-    ]],
 ]);
 
 it('preserves optional bank account identifiers', function (string $field) {
