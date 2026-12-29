@@ -13,7 +13,9 @@ Rules for workflows, release automation and Dependabot. They add to the reposito
   only the main-push Release job receives the existing write permissions.
 - Pushes to `main`:
   - `Test` job runs on PHP 8.4.
-  - Runs `php vendor/bin/pest --colors=always -v --parallel --processes=6`.
+  - Runs `php vendor/bin/pest --colors=always -v --parallel --processes=6 --display-skipped`.
+    The log lists every skipped live test with its reason, so give each skip a
+    reason without account data.
   - Exposes same secret as `BEXIO_ACCESS_TOKEN` and `TEST_API_KEY`.
 - Release automation installs `release-please@17.3.0` and runs
   `.github/scripts/release-please.js` with manifest config in
@@ -25,5 +27,7 @@ Rules for workflows, release automation and Dependabot. They add to the reposito
   The config intentionally makes common conventional commit sections visible,
   including `docs` and `ci`, so release PR notes include all repo-maintenance
   commits made between releases.
+  So a commit of any listed type, even `ci` or `chore` alone, opens or updates a
+  release PR. Nothing is released until that PR is merged.
 - Test job skipped for release commits containing `chore(main): release`.
 - Dependabot updates Composer and GitHub Actions weekly via `.github/dependabot.yml`.

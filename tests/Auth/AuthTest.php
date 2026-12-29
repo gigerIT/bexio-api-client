@@ -69,7 +69,7 @@ it('can get an access token', function () {
         ->and($response->getExpiresAt())->not()->toBeNull();
 
 //    dump($response);
-})->skip();
+})->skip('Needs a new authorization code from an interactive OAuth login');
 
 it('returns the successful token revocation response', function () {
     $mockClient = new MockClient([
