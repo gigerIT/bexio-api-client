@@ -1,0 +1,4 @@
+interface:
+  display_name: "Set Up Bexio Test Account"
+  short_description: "Prepare a trial company for the live tests"
+  default_prompt: "Use $setup-test-account to prepare the new Bexio trial company for the live tests and store its token as the GitHub secret."

@@ -10,6 +10,12 @@ Use [sync-bexio-api](.agents/skills/sync-bexio-api/SKILL.md) to check official A
 documentation updates and implement client changes. It extracts the embedded
 OpenAPI contract and keeps incremental review checkpoints in `docs/api-sync/`.
 
+### Test account setup
+
+Use [setup-test-account](.agents/skills/setup-test-account/SKILL.md) when the
+Bexio trial or its token has expired. It prepares a fresh trial company for the
+live tests and stores the token as the `TEST_API_KEY` secret.
+
 ### Issue tracker
 
 Issues are tracked in this repository's GitHub Issues. See `docs/agents/issue-tracker.md`.
@@ -158,7 +164,7 @@ Before you read or change anything in one of these folders or its tests, read it
 
 ## Testing Workflow
 
-- The live token is a Bexio personal access token, in `.env` (`BEXIO_ACCESS_TOKEN`) locally and in the `TEST_API_KEY` secret in CI. It expires after 60 days. When every endpoint answers 401, ask the user to renew it in both places.
+- The live token is a Bexio personal access token, in `.env` (`BEXIO_ACCESS_TOKEN`) locally and in the `TEST_API_KEY` secret in CI. It expires after 60 days. When every endpoint answers 401, ask the user to renew it in both places, or to run the `setup-test-account` skill for a new company.
 - A renewed token can belong to a company with different data. When live tests fail without a code change, compare the update time in `gh secret list` with each run attempt (`gh run view <id> --attempt <n> --log`): `gh run list` shows a re-run under its original date.
 - Main files: `tests/Pest.php`, `tests/TestCase.php`, `phpunit.xml`.
 - Commands:
