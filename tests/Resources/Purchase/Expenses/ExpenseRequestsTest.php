@@ -13,7 +13,7 @@ it('can validate an Expense document number', function () {
         ->and($validation['valid'])->toBeBool();
 });
 
-it('creates lists gets and deletes a draft Expense', function () {
+it('creates lists gets updates and deletes a draft Expense', function () {
     $client = testClient();
     $title = 'API expense ' . uniqid();
     // Bexio does not delete a booked expense, so this one stays a draft.
@@ -34,6 +34,9 @@ it('creates lists gets and deletes a draft Expense', function () {
             ->and($found->id)->toBe($expense->id)
             ->and($found->title)->toBe($title)
             ->and($found->status)->toBe('DRAFT');
+
+        $found->title = $title . ' updated';
+        expect($found->update()->title)->toBe($found->title);
     } finally {
         $expense->delete();
     }
