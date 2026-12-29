@@ -268,6 +268,8 @@ Purchase payload rules:
   objects.
 - Pass a bill's `amount_calc` when `manual_amount` is false and `amount_man` when it is true. Neither
   has a default, and Bexio rejects a missing total.
+- `Expense::$chargeable_contact_id` and `Expense::$vendor_ref` are read-only: Bexio does not accept
+  them on write, so create and update leave them out.
 
 Conversion rules:
 - `Quote::createOrder()`, `Quote::createInvoice()`, `Order::createDelivery()`, and

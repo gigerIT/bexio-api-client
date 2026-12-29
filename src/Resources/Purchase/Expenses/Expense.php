@@ -77,6 +77,8 @@ class Expense extends Resource
             'transaction_id',
             'invoice_id',
             'project_id',
+            'chargeable_contact_id',
+            'vendor_ref',
         );
     }
 
