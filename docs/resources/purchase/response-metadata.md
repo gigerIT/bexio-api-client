@@ -14,7 +14,8 @@ is missing. It does not compare the total with the line items. Listed bills do
 not include `amount_calc`; fetch a bill with `find()` to read it.
 
 Purchase orders likewise preserve `total_rounding_difference` without writing
-it back. The shared trial account denies purchase-order writes; their exact
-serialization tests run independently of the full-account live lifecycle.
+it back. `date_format` is response metadata too: the API returns an array with
+`date_format_id` and `date_format`, although the contract documents a string.
+See [purchase orders](purchase-orders.md) for creating and updating them.
 
 [Official bills contract](https://docs.bexio.com/#tag/Bills), reviewed 2026-10-02.

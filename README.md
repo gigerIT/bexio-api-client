@@ -427,8 +427,9 @@ See [manual quote addresses](docs/resources/sales/quotes.md) and [position metad
 ### PURCHASE
 
 See [current purchase OAuth scope requirements](docs/resources/purchase/scopes.md),
-[response metadata](docs/resources/purchase/response-metadata.md), and
-[bill-scoped outgoing payments](docs/resources/purchase/outgoing-payments.md).
+[response metadata](docs/resources/purchase/response-metadata.md),
+[bill-scoped outgoing payments](docs/resources/purchase/outgoing-payments.md), and
+[purchase order updates](docs/resources/purchase/purchase-orders.md).
 
 | Resource | Endpoint | Implemented |
 | --- | --- | --- |
