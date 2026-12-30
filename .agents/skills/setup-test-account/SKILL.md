@@ -88,8 +88,8 @@ verifies the new update time, replaces only the `BEXIO_ACCESS_TOKEN` line of the
   php .agents/skills/setup-test-account/scripts/live-suite.php <main checkout>/.env
   ```
 
-- It skips only these six tests: the OAuth login, two payroll tests, the legacy IBAN
-  and QR payments, and the purchase order.
+- It skips only these five tests: the OAuth login, two payroll tests, and the legacy IBAN
+  and QR payments.
 
 Report what was created, the trial end, the token expiry and anything still missing.
 If tests start to need new account data, add it to `requirements()` in

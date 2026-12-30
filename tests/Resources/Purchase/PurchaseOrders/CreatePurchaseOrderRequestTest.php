@@ -1,42 +1,47 @@
 <?php
 
+use Bexio\Resources\Projects\Projects\Project;
 use Bexio\Resources\Purchase\PurchaseOrders\PurchaseOrder;
 
-it('can create a Purchase Order', function () {
-    $client = testFullAccountClient();
-    $createdPurchaseOrder = null;
-    $title = 'API purchase order ' . uniqid();
+it('keeps every value of a fetched Purchase Order when only its title changes', function () {
+    withTestProject(function (Project $project): void {
+        $client = testClient();
+        $title = 'API purchase order ' . uniqid();
+        $position = ['type' => 'custom', 'amount' => 2, 'unit_price' => 10, 'text' => 'API line', 'tax_id' => testSaleTax()->id, 'account_id' => testSalesAccount()->id];
 
-    try {
-        $createdPurchaseOrder = (new PurchaseOrder(
-            contact_id: testContact()->id,
+        $created = (new PurchaseOrder(
+            contact_id: $project->contact_id,
             title: $title,
+            user_id: testUserId(),
+            project_id: $project->id,
+            header: 'API header',
             is_valid_from: now()->toDateString(),
             is_valid_to: now()->addDays(14)->toDateString(),
-        ))
-            ->attachClient($client)
-            ->create();
+            delivery_address_type: 'manual',
+            contact_address_manual: "Manual recipient\nTeststrasse 1",
+            delivery_address_manual: "Manual warehouse\nTeststrasse 2",
+            positions: ['required' => [$position], 'optional' => [], 'discount' => []],
+        ))->attachClient($client)->create();
 
-        expect($createdPurchaseOrder)->toBeInstanceOf(PurchaseOrder::class)
-            ->and($createdPurchaseOrder->id)->toBeInt()
-            ->and($createdPurchaseOrder->contact_id)->toBe(testContact()->id)
-            ->and($createdPurchaseOrder->title)->toBe($title);
+        try {
+            $fetched = PurchaseOrder::useClient($client)->find($created->id);
 
-        $fetchedPurchaseOrder = PurchaseOrder::useClient($client)->find($createdPurchaseOrder->id);
+            expect($fetched->title)->toBe($title)
+                ->and($fetched->project_id)->toBe($project->id)
+                ->and($fetched->contact_address_manual)->toContain('Manual recipient')
+                ->and($fetched->delivery_address_manual)->toContain('Manual warehouse')
+                ->and($fetched->positions['required'])->toHaveCount(1);
 
-        expect($fetchedPurchaseOrder)->toBeInstanceOf(PurchaseOrder::class)
-            ->and($fetchedPurchaseOrder->id)->toBe($createdPurchaseOrder->id)
-            ->and($fetchedPurchaseOrder->title)->toBe($title);
+            $before = $fetched->toArray();
+            $fetched->title = $title . ' updated';
+            $fetched->only('title')->update();
+            $after = PurchaseOrder::useClient($client)->find($created->id)->toArray();
 
-        $createdPurchaseOrder->title = $title . ' updated';
-        $updatedPurchaseOrder = $createdPurchaseOrder->update();
-
-        expect($updatedPurchaseOrder)->toBeInstanceOf(PurchaseOrder::class)
-            ->and($updatedPurchaseOrder->id)->toBe($createdPurchaseOrder->id)
-            ->and($updatedPurchaseOrder->title)->toBe($createdPurchaseOrder->title);
-    } finally {
-        if ($createdPurchaseOrder?->id !== null) {
-            PurchaseOrder::useClient($client)->delete($createdPurchaseOrder->id);
+            expect($after['title'])->toBe($title . ' updated')
+                ->and(array_diff_key($after, ['title' => 1, 'updated_at' => 1]))
+                ->toEqual(array_diff_key($before, ['title' => 1, 'updated_at' => 1]));
+        } finally {
+            PurchaseOrder::useClient($client)->delete($created->id);
         }
-    }
+    });
 });

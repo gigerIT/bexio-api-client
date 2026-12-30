@@ -95,6 +95,29 @@ it('sends only the fields set on a resource from useClient', function (string $c
     'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New'], 'UPDATE', ['title' => 'New']],
 ]);
 
+// Bexio replaces the purchase order on update: left-out addresses, texts and dates are blanked, left-out positions deleted.
+it('sends the full purchase order on update, even with a selection', function (Closure $select) {
+    $written = [
+        'contact_id' => 14, 'user_id' => 1, 'title' => 'New', 'project_id' => null, 'header' => 'Header',
+        'is_valid_from' => '2026-01-05', 'delivery_address_type' => 'manual',
+        'contact_address_manual' => "Recipient\nStreet 1", 'delivery_address_manual' => "Warehouse\nStreet 2",
+        'positions' => ['total' => 20, 'required' => [['id' => 5, 'type' => 'custom', 'text' => 'Line']], 'optional' => [], 'discount' => []],
+    ];
+    $order = PurchaseOrder::from([
+        'id' => 14, 'document_nr' => 'B-1', 'kb_item_status_id' => 22, 'custom_translations' => ['total' => 'Total'],
+        'date_format' => ['date_format_id' => 1, 'date_format' => 'd.m.Y'], ...$written,
+    ]);
+
+    $body = requestBody($select($order), 'UPDATE');
+
+    expect(array_intersect_key($body, $written))->toEqual($written)
+        ->and($body)->not->toHaveKeys(['id', 'document_nr', 'kb_item_status_id', 'custom_translations', 'date_format']);
+})->with([
+    'no selection' => [fn (PurchaseOrder $order) => $order],
+    'only' => [fn (PurchaseOrder $order) => $order->only('title')],
+    'except' => [fn (PurchaseOrder $order) => $order->except('positions', 'contact_address_manual')],
+]);
+
 // Bexio replaces the payment on update: a left-out optional field is blanked, a left-out required field is rejected.
 it('sends the full banking payment on update, even with a selection', function (string $type, array $typeFields, Closure $select) {
     $recipient = ['name' => 'API', 'iban' => 'CH00', 'address' => [

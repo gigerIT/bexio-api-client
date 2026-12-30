@@ -668,8 +668,8 @@ composer test         # full suite, including live requests
 ```
 
 For a known trial test account, set `BEXIO_TEST_ACCOUNT_PLAN=trial` in `.env`.
-This explicitly skips live payroll, legacy IBAN/QR writes, and purchase-order
-writes unavailable on that account; their request/DTO contract tests still run. Leave the setting
+This explicitly skips live payroll and legacy IBAN/QR writes unavailable on
+that account; their request/DTO contract tests still run. Leave the setting
 empty for full accounts so authorization failures surface. Data-dependent skips
 and trial exclusions do not constitute successful live verification.
 CI defaults to the shared trial account; set the repository variable

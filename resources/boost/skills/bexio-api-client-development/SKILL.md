@@ -266,6 +266,10 @@ Purchase payload rules:
 - Bill and purchase-order create/update requests use `toApi()` helpers so hydrated DTOs do not
   resend response-only IDs, document numbers, statuses, totals, timestamps, or embedded response
   objects.
+- Set `user_id` when creating a purchase order; without it Bexio answers a misleading HTTP 403.
+- Bexio replaces purchase orders on update, so `only()` and `except()` do not limit the body. Call
+  `find()`, change the instance, then `update()`. List rows have no `positions`, and updating one
+  deletes its lines.
 - Pass a bill's `amount_calc` when `manual_amount` is false and `amount_man` when it is true. Neither
   has a default, and Bexio rejects a missing total.
 - `Expense::$chargeable_contact_id` and `Expense::$vendor_ref` are read-only: Bexio does not accept
