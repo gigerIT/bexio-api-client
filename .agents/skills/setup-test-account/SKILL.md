@@ -11,7 +11,7 @@ step checks first, so the skill can resume on a half-configured company.
 
 ## Rules
 
-- The user logs in to Bexio, passes CAPTCHAs and enters bank account numbers (step 1).
+- The user logs in to Bexio and passes CAPTCHAs.
   Never type or read a password or one-time code.
 - Test companies are named `API-TEST-YYYY-MM-DD` after their creation date, for
   example `API-TEST-2030-01-15`. Name a new one the same way. The user also has a
@@ -20,8 +20,8 @@ step checks first, so the skill can resume on a half-configured company.
   the bar with `Jetzt bestellen` is visible. If not, stop. Only the setup wizard
   of a new company still shows a generated name there. Never use
   `Neue Firma erstellen` without the user's go.
-- Stop and ask before accepting terms, ordering a package, entering payment
-  details, connecting e-banking, or changing user rights.
+- Stop and ask before accepting terms, ordering a package, entering subscription
+  billing details, connecting e-banking, or changing user rights.
 - The token never goes into chat, a command line, a commit or a file other than
   the `.env` below.
 - Use invented data. Keep names, email addresses, ids and screenshots of the
@@ -30,43 +30,25 @@ step checks first, so the skill can resume on a half-configured company.
 
 ## 1. The user's steps and the company
 
-Only the user can sign in and enter a bank account number. An agent never types an IBAN,
-not even an example one, and never sends it through the API. So that the user is needed
-only once, look at <https://office.bexio.com> first and then send this checklist before
-any other work, with the new company name filled in. Leave out what is already done:
+Open <https://office.bexio.com> first. Ask once for any missing sign-in or
+approvals. A sub-agent sends the request to its supervisor.
 
-> Please do this in one visit:
-> 1. Sign in at https://office.bexio.com in Chrome and tell me. Stay for a few minutes: I
->    then create the company `API-TEST-YYYY-MM-DD` and open its bank account page.
-> 2. On that page (main menu Banking > `Muster Bank` > `Kontodaten vervollständigen`), check
->    that the company selector shows `API-TEST-YYYY-MM-DD`, enter `CH93 0076 2011 6238 5295 7`
->    in the field `IBAN`, and save. The other required fields are already filled.
-> 3. Tell me when it is saved. I do the rest.
->
-> Your answer is also the go to create this free trial company and to replace the
-> `TEST_API_KEY` secret and the token in your `.env`. Say so if you do not want that.
+- Sign in to Bexio in Chrome if signed out.
+- Approve creating the free trial company `API-TEST-YYYY-MM-DD` (fill in today's date).
+- Approve replacing the `TEST_API_KEY` secret and the token in the main checkout's `.env`.
 
-If the user is already signed in and has given the go for the company, create it first.
-The checklist then has only the IBAN and applies to a page that is already open. A
-sub-agent sends the checklist to its supervisor.
-
-Create the company as described in [web-app.md](references/web-app.md), before everything
-else. Open the bank account page in a tab of its own and do not touch that tab again until
-the user has saved. For an existing company, continue with what is missing.
+Create the approved company as described in
+[web-app.md](references/web-app.md) or resume the existing test company.
 
 ## 2. Browser
 
 Read the trial end under gear icon > `Paket und Optionen` and tell the user at once. If it
 is less than a week away, ask whether to continue or to wait for a new company.
 
-Then go through [web-app.md](references/web-app.md) in its order. Create an entry only if its page
-has none, and leave filled fields as they are. Correct that file when the web
-app differs.
-
-While the IBAN is missing, do the entries marked "no" under `Needs IBAN` and step 3.
-Then reload `/bank_account/list` in your own tab: the account is complete when
-`Kontodaten vervollständigen` is gone. `account.py check` shows the same. Continue at once
-with the accounting wizard, the VAT period, and steps 4 and 5.
+The trial company is a sandbox for test data. Follow the entries in
+[web-app.md](references/web-app.md) in order. Create missing entries and complete
+`Muster Bank` with the test IBAN before starting the accounting wizard. Leave
+completed entries in place. Update the guide if the web app differs.
 
 ## 3. Token
 

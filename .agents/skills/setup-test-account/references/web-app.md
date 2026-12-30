@@ -14,20 +14,20 @@ unless they name the main menu. Addresses are relative to
    number; Bexio copies the address to the bank account), logo (`Überspringen`), currency
    CHF, and VAT. Then the selector shows the company name.
 
-No step asked to accept terms or for payment details. Stop if one does.
+No step asked to accept terms or for subscription billing details. Stop if one does.
 
 ## Entries
 
-| Entry | Path | Create | Needs IBAN |
-| --- | --- | --- | --- |
-| VAT liable, effective, quarterly | Buchhaltung > Grundeinstellungen Mehrwertsteuer | `MWST-pflichtig` on, `Effektive Besteuerung`, `Jährliche Abrechnung` off. The setup wizard suggests exactly this. Locked once the year has bookings | no |
-| Business year for next year | Buchhaltung > Geschäftsjahr ändern (`/accountingSettings/businessYearSettings`) | `Neues Geschäftsjahr`, keep the suggested dates. The API creates the calendar year only after this | no |
-| Stock location | Stammdaten > Produkte: Lagerorte (`/artikel/stock_list`) | `Neuer Lagerort`: `API test location` | no |
-| Stock area | Stammdaten > Produkte: Lagerplätze (`/artikel/stock_place_list`) | `Neuer Lagerplatz`: `Hauptgruppe` = the location, `API test area` | no |
-| Contact sector | Stammdaten > Branchen (`/kontakt_branche/list`) | `Neue Branche`: `API test sector` | no |
-| Bank account | main menu Banking (`/bank_account/list`) | **The user does this, see step 1 of the skill.** A new company has the incomplete account `Muster Bank`, and `Bankkonto hinzufügen` is disabled until it is complete: `Kontodaten vervollständigen`, a valid example IBAN such as `CH93 0076 2011 6238 5295 7`. Check that every required owner field is filled. Bexio derives the clearing number from the IBAN | the user enters it |
-| Accounting wizard | main menu Buchhaltung > `Buchhaltung einrichten` | Eight steps. Step 1 stays blocked until the bank account is complete. Bexio says that figures of the previous year can stay empty. **Steps 2 to 8 are unconfirmed** | yes |
-| VAT period | main menu Buchhaltung > Mehrwertsteuer (`/accountingReport/showTaxReport`) | `Abrechnungsperiode` = the oldest quarter of a past business year, `Quartal als abgerechnet markieren`, tick `Ich habe meine MWST-Abrechnung überprüft`, confirm. See below | yes: the page opens only after the accounting wizard |
+| Entry | Path | Create |
+| --- | --- | --- |
+| VAT liable, effective, quarterly | Buchhaltung > Grundeinstellungen Mehrwertsteuer | `MWST-pflichtig` on, `Effektive Besteuerung`, `Jährliche Abrechnung` off. The setup wizard suggests exactly this. Locked once the year has bookings |
+| Business year for next year | Buchhaltung > Geschäftsjahr ändern (`/accountingSettings/businessYearSettings`) | `Neues Geschäftsjahr`, keep the suggested dates. The API creates the calendar year only after this |
+| Stock location | Stammdaten > Produkte: Lagerorte (`/artikel/stock_list`) | `Neuer Lagerort`: `API test location` |
+| Stock area | Stammdaten > Produkte: Lagerplätze (`/artikel/stock_place_list`) | `Neuer Lagerplatz`: `Hauptgruppe` = the location, `API test area` |
+| Contact sector | Stammdaten > Branchen (`/kontakt_branche/list`) | `Neue Branche`: `API test sector` |
+| Bank account | main menu Banking (`/bank_account/list`) | Open `Muster Bank` > `Kontodaten vervollständigen`. Enter the test IBAN `CH22 0900 0000 8577 2176 5` in `IBAN`. Bexio fills in the clearing number. Check the owner fields, including postcode and house number, and save. Reload the list and verify that `Kontodaten vervollständigen` is gone |
+| Accounting wizard | main menu Buchhaltung > `Buchhaltung einrichten` | Eight steps. Step 1 stays blocked until the bank account is complete. Bexio says that figures of the previous year can stay empty. **Steps 2 to 8 are unconfirmed** |
+| VAT period | main menu Buchhaltung > Mehrwertsteuer (`/accountingReport/showTaxReport`) | `Abrechnungsperiode` = the oldest quarter of a past business year, `Quartal als abgerechnet markieren`, tick `Ich habe meine MWST-Abrechnung überprüft`, confirm. See below |
 
 ## Known limits
 
