@@ -59,6 +59,7 @@ Detailed package usage lives in segmented resource guides under `docs/resources/
 - [OAuth scopes](purchase/scopes.md)
 - [Response metadata](purchase/response-metadata.md)
 - [Outgoing payments](purchase/outgoing-payments.md)
+- [Purchase orders](purchase/purchase-orders.md)
 
 ## Source Of Truth
 

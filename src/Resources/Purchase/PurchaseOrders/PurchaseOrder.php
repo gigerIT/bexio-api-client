@@ -10,6 +10,7 @@ use Bexio\Resources\Purchase\PurchaseOrders\Requests\GetPurchaseOrderRequest;
 use Bexio\Resources\Purchase\PurchaseOrders\Requests\GetPurchaseOrdersRequest;
 use Bexio\Resources\Purchase\PurchaseOrders\Requests\UpdatePurchaseOrderRequest;
 use Bexio\Resources\Resource;
+use LogicException;
 
 /**
  * @method PurchaseOrderQueryBuilder query()
@@ -69,7 +70,8 @@ class PurchaseOrder extends Resource
         public ?string $created_at = null,
         public ?string $updated_at = null,
         public ?array  $custom_translations = null,
-        public ?string $date_format = null,
+        // Documented as a string, but Bexio returns ['date_format_id' => 1, 'date_format' => 'd.m.Y'].
+        public array|string|null $date_format = null,
         public ?array  $positions = null
     )
     {
@@ -90,5 +92,20 @@ class PurchaseOrder extends Resource
             'viewed_by_client_at',
             'total_rounding_difference',
         )->exceptWhen('positions', ! isset($this->positions));
+    }
+
+    /**
+     * Always the full body, whatever the caller selected with only() or except():
+     * Bexio replaces the purchase order, blanks left-out fields and deletes left-out positions.
+     *
+     * @throws LogicException when the positions are unset or null, as on list rows
+     */
+    public function toUpdateApi(): PurchaseOrder
+    {
+        if (! isset($this->positions)) {
+            throw new LogicException('Updating a purchase order without its positions would delete all of its lines. Call find() first.');
+        }
+
+        return (clone $this)->setDataContext(null)->toApi();
     }
 }

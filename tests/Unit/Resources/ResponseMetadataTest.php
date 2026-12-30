@@ -32,6 +32,7 @@ it('hydrates response metadata and excludes it from writes', function (string $c
         'created_at' => '2026-10-02T12:00:00+00:00', 'banking_payment_entry_id' => '7e732213-e0c7-4ab8-85de-37c8e2549e22',
     ]],
     'purchase order rounding' => [PurchaseOrder::class, ['contact_id' => 1], ['total_rounding_difference' => 0.02]],
+    'purchase order date format' => [PurchaseOrder::class, ['contact_id' => 1], ['date_format' => ['date_format_id' => 1, 'date_format' => 'd.m.Y']]],
     'payroll permit' => [Employee::class, [], ['stay_permit_category' => 'B']],
     'invoice payment references' => [InvoicePayment::class, [], [
         'payment_type_id' => 2, 'kb_bill_id' => 42, 'kb_credit_voucher_id' => 73, 'kb_credit_voucher_text' => 'Credit',

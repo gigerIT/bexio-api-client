@@ -427,8 +427,9 @@ See [manual quote addresses](docs/resources/sales/quotes.md) and [position metad
 ### PURCHASE
 
 See [current purchase OAuth scope requirements](docs/resources/purchase/scopes.md),
-[response metadata](docs/resources/purchase/response-metadata.md), and
-[bill-scoped outgoing payments](docs/resources/purchase/outgoing-payments.md).
+[response metadata](docs/resources/purchase/response-metadata.md),
+[bill-scoped outgoing payments](docs/resources/purchase/outgoing-payments.md), and
+[purchase order updates](docs/resources/purchase/purchase-orders.md).
 
 | Resource | Endpoint | Implemented |
 | --- | --- | --- |
@@ -668,8 +669,8 @@ composer test         # full suite, including live requests
 ```
 
 For a known trial test account, set `BEXIO_TEST_ACCOUNT_PLAN=trial` in `.env`.
-This explicitly skips live payroll, legacy IBAN/QR writes, and purchase-order
-writes unavailable on that account; their request/DTO contract tests still run. Leave the setting
+This explicitly skips live payroll and legacy IBAN/QR writes unavailable on
+that account; their request/DTO contract tests still run. Leave the setting
 empty for full accounts so authorization failures surface. Data-dependent skips
 and trial exclusions do not constitute successful live verification.
 CI defaults to the shared trial account; set the repository variable

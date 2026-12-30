@@ -11,7 +11,7 @@ The following package notes supplement the bundled historical reference:
 - [Manual entries](resources/accounting/manual-entries.md): ownership/lock metadata and attachment fields.
 - [Timesheets](resources/projects/timesheets.md): write tracking rather than computed response fields.
 - [V4 banking payments](resources/banking/payments.md): numeric amounts, UUID instance operations, QR fields and live update `type` requirement.
-- [Purchase responses](resources/purchase/response-metadata.md) and [outgoing payments](resources/purchase/outgoing-payments.md): totals, bill context and supported update types.
+- [Purchase responses](resources/purchase/response-metadata.md), [outgoing payments](resources/purchase/outgoing-payments.md) and [purchase orders](resources/purchase/purchase-orders.md): totals, bill context, supported update types and replacing updates.
 - [Payroll](resources/payroll/employees-and-absences.md): structured addresses, permit metadata, absence context and HTTP 204 behavior. The trial account uses explicit contract-test exceptions.
 
 * Overview
