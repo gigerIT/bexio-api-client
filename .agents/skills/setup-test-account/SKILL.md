@@ -81,8 +81,8 @@ a contact with an order and its delivery. It ends with the same list as the read
 
 - `[browser]`: go back to step 2 for this entry.
 - `[prepare]`: the API did not create it. Read the error, do not retry blindly.
-- `[default]`: Bexio normally ships it. Report it. Before the accounting wizard, a new
-  company has no open revenue account with a default tax.
+- `[default]`: Bexio normally ships it. Report it. If the revenue account
+  is missing, the accounting wizard is not finished.
 
 ## 5. Secret
 
