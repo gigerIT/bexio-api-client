@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.14.10](https://github.com/gigerIT/bexio-api-client/compare/v4.14.9...v4.14.10) (2026-12-30)
+
+
+### Bug Fixes
+
+* **purchase-orders:** read live responses and always send the full update ([#156](https://github.com/gigerIT/bexio-api-client/issues/156)) ([21cd007](https://github.com/gigerIT/bexio-api-client/commit/21cd00756c77147f473bbe8bf3af60b7ecc181a2)), closes [#117](https://github.com/gigerIT/bexio-api-client/issues/117)
+
+
+### Build System
+
+* **deps:** update locked Composer dependencies ([b03659f](https://github.com/gigerIT/bexio-api-client/commit/b03659fe3add328653da0ed7169e25d17ed2daa2))
+* **deps:** update locked Composer dependencies ([6856e98](https://github.com/gigerIT/bexio-api-client/commit/6856e98232b92091d97c37dac866b09f763ef9d0))
+
 ## [4.14.9](https://github.com/gigerIT/bexio-api-client/compare/v4.14.8...v4.14.9) (2026-12-29)
 
 
