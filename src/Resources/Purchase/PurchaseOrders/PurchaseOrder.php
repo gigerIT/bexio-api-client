@@ -10,6 +10,7 @@ use Bexio\Resources\Purchase\PurchaseOrders\Requests\GetPurchaseOrderRequest;
 use Bexio\Resources\Purchase\PurchaseOrders\Requests\GetPurchaseOrdersRequest;
 use Bexio\Resources\Purchase\PurchaseOrders\Requests\UpdatePurchaseOrderRequest;
 use Bexio\Resources\Resource;
+use LogicException;
 
 /**
  * @method PurchaseOrderQueryBuilder query()
@@ -96,9 +97,15 @@ class PurchaseOrder extends Resource
     /**
      * Always the full body, whatever the caller selected with only() or except():
      * Bexio replaces the purchase order, blanks left-out fields and deletes left-out positions.
+     *
+     * @throws LogicException when the positions are unset or null, as on list rows
      */
     public function toUpdateApi(): PurchaseOrder
     {
+        if (! isset($this->positions)) {
+            throw new LogicException('Updating a purchase order without its positions would delete all of its lines. Call find() first.');
+        }
+
         return (clone $this)->setDataContext(null)->toApi();
     }
 }

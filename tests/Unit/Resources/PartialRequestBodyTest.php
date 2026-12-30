@@ -10,7 +10,10 @@ use Bexio\Resources\Other\Tasks\Task;
 use Bexio\Resources\Projects\Projects\Project;
 use Bexio\Resources\Purchase\OutgoingPayments\OutgoingPayment;
 use Bexio\Resources\Purchase\PurchaseOrders\PurchaseOrder;
+use Bexio\Resources\Purchase\PurchaseOrders\Requests\UpdatePurchaseOrderRequest;
 use Bexio\Resources\Resource;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 function requestBody(Resource $resource, string $operation): array
 {
@@ -92,7 +95,7 @@ it('sends only the fields set on a resource from useClient', function (string $c
     'outgoing payment update' => [OutgoingPayment::class, ['id' => 'id', 'amount' => 1.25], 'UPDATE', ['payment_id' => 'id', 'amount' => 1.25]],
     'payment allowance without a type' => [Payment::class, ['allowance' => 'no_fee'], 'CREATE', ['allowance' => 'no_fee']],
     'purchase order create' => [PurchaseOrder::class, ['title' => 'New'], 'CREATE', ['title' => 'New']],
-    'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New'], 'UPDATE', ['title' => 'New']],
+    'purchase order update' => [PurchaseOrder::class, ['id' => 14, 'title' => 'New', 'positions' => []], 'UPDATE', ['title' => 'New', 'positions' => []]],
 ]);
 
 // Bexio replaces the purchase order on update: left-out addresses, texts and dates are blanked, left-out positions deleted.
@@ -117,6 +120,28 @@ it('sends the full purchase order on update, even with a selection', function (C
     'only' => [fn (PurchaseOrder $order) => $order->only('title')],
     'except' => [fn (PurchaseOrder $order) => $order->except('positions', 'contact_address_manual')],
 ]);
+
+it('refuses to update a purchase order without its positions', function (PurchaseOrder $order) {
+    $mock = new MockClient([UpdatePurchaseOrderRequest::class => MockResponse::make([])]);
+    $order->attachClient((new BexioClient('mock-token'))->withMockClient($mock));
+
+    expect(fn () => $order->update())->toThrow(LogicException::class, 'find()');
+    $mock->assertNothingSent();
+})->with([
+    'list row' => [fn () => PurchaseOrder::from(['id' => 14, 'contact_id' => 1, 'title' => 'New'])],
+    'null positions' => [fn () => new PurchaseOrder(contact_id: 1, id: 14, positions: null)],
+    'useClient instance' => [fn () => tap(PurchaseOrder::useClient(new BexioClient('mock-token')), function (PurchaseOrder $order) {
+        $order->id = 14;
+        $order->title = 'New';
+    })],
+]);
+
+it('keeps the permanent selection of a purchase order after an update', function () {
+    $order = (new PurchaseOrder(contact_id: 1, id: 14, title: 'New', positions: []))->onlyPermanently('title');
+
+    expect(requestBody($order, 'UPDATE'))->toHaveKeys(['contact_id', 'positions'])
+        ->and($order->toArray())->toBe(['title' => 'New']);
+});
 
 // Bexio replaces the payment on update: a left-out optional field is blanked, a left-out required field is rejected.
 it('sends the full banking payment on update, even with a selection', function (string $type, array $typeFields, Closure $select) {

@@ -34,12 +34,16 @@ it('keeps every value of a fetched Purchase Order when only its title changes', 
 
             $before = $fetched->toArray();
             $fetched->title = $title . ' updated';
-            $fetched->only('title')->update();
+            $updated = $fetched->only('title')->update();
             $after = PurchaseOrder::useClient($client)->find($created->id)->toArray();
 
             expect($after['title'])->toBe($title . ' updated')
                 ->and(array_diff_key($after, ['title' => 1, 'updated_at' => 1]))
-                ->toEqual(array_diff_key($before, ['title' => 1, 'updated_at' => 1]));
+                ->toEqual(array_diff_key($before, ['title' => 1, 'updated_at' => 1]))
+                // Both write responses carry the positions, so the returned instances can be updated again.
+                ->and($created->positions)->toEqual($before['positions'])
+                ->and($updated->positions)->toEqual($before['positions'])
+                ->and($updated->update()->positions)->toEqual($before['positions']);
         } finally {
             PurchaseOrder::useClient($client)->delete($created->id);
         }
