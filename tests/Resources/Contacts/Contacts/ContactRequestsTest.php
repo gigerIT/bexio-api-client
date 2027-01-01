@@ -6,6 +6,7 @@ use Bexio\BexioClient;
 use Bexio\Resources\Contacts\Contacts\Contact;
 use Bexio\Resources\Contacts\Contacts\Enums\ContactType;
 use Bexio\Support\Data\SearchCriteria;
+use Illuminate\Support\Str;
 use function Pest\Faker\fake;
 
 $testContact = null;
@@ -92,6 +93,31 @@ it('can update a Contact', function () use (&$testContact) {
 
     expect($testContact->name_1)->toBeString()->and($testContact->name_2)->toBeString();
 })->depends('it can get a Contact');
+
+
+it('can update a fetched Contact without a salutation', function (ContactType $type) {
+    $client = testClient();
+    $created = (new Contact(
+        contact_type_id: $type,
+        name_1: 'No salutation ' . Str::uuid(),
+        user_id: testUserId(),
+        owner_id: testUserId(),
+    ))->attachClient($client)->create();
+
+    try {
+        // Only a fetched contact carries the 0 that Bexio rejects on update.
+        $contact = Contact::useClient($client)->find($created->id);
+        $contact->remarks = 'Changed';
+        $contact->update();
+
+        $updated = $contact->refresh();
+
+        expect($updated->remarks)->toBe('Changed')
+            ->and($updated->salutation_id)->toBeNull();
+    } finally {
+        $created->delete();
+    }
+})->with([ContactType::COMPANY, ContactType::PERSON]);
 
 
 it('can bulk create Contacts', function () {

@@ -133,6 +133,10 @@ Before you read or change anything in one of these folders or its tests, read it
 - `src/Resources/Purchase/AGENTS.md`: the write payload rules.
 - `src/Resources/Sales/AGENTS.md`: the write payload, query and live API rules for invoices, orders, quotes, deliveries and item positions.
 
+### Contact salutations
+
+- Live `GET /2.0/contact/{id}` and contact search return `salutation_id: 0` for a contact without a salutation, while create and update responses return `null`. Writes reject 0 with HTTP 422, and `null` removes a salutation. `Contact` therefore reads 0 as `null`. Title, country and language come back as `null`.
+
 ### Additional addresses need contact context
 
 - `src/Resources/Contacts/AdditionalAddresses/AdditionalAddress.php` overrides `find()` and `delete()` because endpoint needs both `contact_id` and address id.

@@ -77,6 +77,16 @@ class Contact extends Resource
     ) {
     }
 
+    public static function prepareForPipeline(array $properties): array
+    {
+        // Fetched contacts have 0 for "no salutation", but Bexio accepts only null for it on write.
+        if (($properties['salutation_id'] ?? null) === 0) {
+            $properties['salutation_id'] = null;
+        }
+
+        return parent::prepareForPipeline($properties);
+    }
+
     public function toApi(): array
     {
         return $this->except('id', 'updated_at', 'profile_image', 'address', 'is_lead')->toArray();
