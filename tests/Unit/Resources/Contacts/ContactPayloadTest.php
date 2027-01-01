@@ -34,3 +34,16 @@ it('uses the same writable contact body for create update and bulk', function ()
         ->and($update->body()->all())->toBe($expected)
         ->and($bulk->body()->all())->toBe([$expected]);
 });
+
+it('reads the 0 that Bexio returns for a missing salutation as null', function () {
+    $contact = Contact::from(['id' => 42, 'name_1' => 'Example', 'salutation_id' => 0]);
+
+    expect($contact->salutation_id)->toBeNull()
+        ->and((new UpdateContactRequest($contact))->body()->all())->toHaveKey('salutation_id', null);
+});
+
+it('keeps an existing salutation', function () {
+    $contact = Contact::from(['id' => 42, 'name_1' => 'Example', 'salutation_id' => 7]);
+
+    expect((new UpdateContactRequest($contact))->body()->all())->toHaveKey('salutation_id', 7);
+});

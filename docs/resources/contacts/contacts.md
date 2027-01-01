@@ -116,6 +116,7 @@ $result = $contact->restore();
 ## Notes
 
 - Use `titel_id` when assigning a title. The package intentionally matches that field name even though some Bexio docs use `title_id`.
+- `salutation_id` is `null` for a contact without a salutation. Set it to `null` and save to remove one.
 - `withArchived()` is specific to the contact query builder.
 - The deprecated `address` property is response-only. Prefer `street_name`, `house_number`, and `address_addition` for writes.
 
