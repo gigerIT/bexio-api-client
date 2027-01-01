@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.14.11](https://github.com/gigerIT/bexio-api-client/compare/v4.14.10...v4.14.11) (2027-01-01)
+
+
+### Bug Fixes
+
+* **contacts:** update fetched contacts without a salutation ([#161](https://github.com/gigerIT/bexio-api-client/issues/161)) ([8fb9b9e](https://github.com/gigerIT/bexio-api-client/commit/8fb9b9e1690c93d6ead4ddf7bf3c962755e3ad3f)), closes [#160](https://github.com/gigerIT/bexio-api-client/issues/160)
+
+
+### Documentation
+
+* **agents:** describe the complete Bexio trial setup ([#158](https://github.com/gigerIT/bexio-api-client/issues/158)) ([19e8934](https://github.com/gigerIT/bexio-api-client/commit/19e89348ee62c993349a61196ec182085387c69d))
+
 ## [4.14.10](https://github.com/gigerIT/bexio-api-client/compare/v4.14.9...v4.14.10) (2026-12-30)
 
 
